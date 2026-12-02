@@ -108,6 +108,8 @@ function rewardsFixtures() {
 function defaultState() {
   return {
     signedIn: true,
+    tapCodes: { QRTEST1: { machine_id: "lat-pulldown-01", source: "qr" }, NFTEST1: { machine_id: "leg-press-08", source: "nfc" } },
+    requirePass: false,
     profile: { id: UID, display_name: "Omi Patil", avatar_url: null, instagram_handle: "omi.lifts", is_staff: false, created_at: iso(60 * 24 * 40), onboarded_at: iso(60 * 24 * 40) },
     stats: [
       { uid: UID, machine_id: "lat-pulldown-01", mode: "", pb_weight: 55, pb_reps: 10, sets: 34, sessions: 9, volume: 15400, xp: 620, level: 4, last_date: day(0), sets_today: 2, updated_at: iso(30) },
@@ -411,7 +413,19 @@ async function setup(ctx, page, state, base) {
         case "feed_photos": return json(r, state.feedPhotos);
         case "leaderboard_overall": return json(r, state.overall);
         case "leaderboard_machine": return json(r, state.machineBoard.filter((x) => x.machine_id === body.p_machine_id));
+        case "tap_in": {
+          // 0018 machine cards: codes live in state.tapCodes; a signed-in scan adds a pass
+          const c = String(body.p_code || "").trim().toUpperCase();
+          const hit = (state.tapCodes || {})[c];
+          if (!hit) return json(r, { ok: false, reason: "unknown" });
+          if (!state.signedIn) return json(r, { ok: true, machine_id: hit.machine_id, source: hit.source, pass: false, reason: "signed_out" });
+          state.passes = state.passes || {};
+          state.passes[hit.machine_id] = true;
+          // 0019: a pass lasts 30 minutes
+          return json(r, { ok: true, machine_id: hit.machine_id, source: hit.source, pass: true, expires_at: new Date(Date.now() + 30 * 60000).toISOString() });
+        }
         case "log_set": {
+          if (state.requirePass && !(state.passes || {})[body.p_machine_id]) return json(r, { code: "RK006", message: "Scan or tap the card on this machine to log a set." }, 400);
           const lim = state.limits.find((x) => x.machine_id === body.p_machine_id);
           if (lim && body.p_weight > lim.max_weight) return json(r, { code: "RK001", message: `That's more than this machine goes up to (${lim.max_weight} kg max). Check the weight and try again.` }, 400);
           return json(r, state.logResult(body.p_weight, body.p_reps));
@@ -424,6 +438,14 @@ async function setup(ctx, page, state, base) {
           return json(r, state.profile);
         }
         case "delete_my_account": state.deleted = true; return json(r, null);
+        // 0019 go-live: agreement, TV switch, download my data
+        case "accept_terms": {
+          state.profile.terms_version = body.p_version;
+          state.profile.terms_accepted_at = state.profile.age_confirmed_at = new Date().toISOString();
+          return json(r, state.profile);
+        }
+        case "set_show_on_tv": state.profile.show_on_tv = body.p_on !== false; return json(r, state.profile.show_on_tv);
+        case "export_my_data": return json(r, { exported_at: new Date().toISOString(), email: "omi@example.com", profile: state.profile, set_logs: state.setLogs });
         default: return json(r, []);
       }
     }

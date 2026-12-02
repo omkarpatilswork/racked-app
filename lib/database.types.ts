@@ -22,6 +22,12 @@ export type Database = {
           // 0009: null = hasn't finished the welcome yet. Missing entirely
           // (undefined) if 0009 hasn't been run -- treat that as onboarded.
           onboarded_at?: string | null;
+          // 0019: the agreement (only accept_terms() sets these) and the
+          // "Show me on the gym TV" switch. Missing if 0019 hasn't been run.
+          terms_version?: string | null;
+          terms_accepted_at?: string | null;
+          age_confirmed_at?: string | null;
+          show_on_tv?: boolean;
         };
         Insert: {
           id: string;

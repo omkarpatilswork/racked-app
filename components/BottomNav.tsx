@@ -18,7 +18,7 @@ const TABS = [
 
 // Paths where the floating nav is hidden: the public landing page (/ and
 // /about), focused flows (logging a set, guide, feedback), the welcome
-// screens, staff tools and the gym TV.
+// screens, staff tools, the gym TV and the machine-card link (/t/<code>).
 export function navHidden(pathname: string) {
   const segments = pathname.split("/").filter(Boolean);
   const isMachineSubpage = segments[0] === "machine" && segments.length > 2;
@@ -30,6 +30,7 @@ export function navHidden(pathname: string) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/rnr") ||
     pathname.startsWith("/tv") ||
+    segments[0] === "t" ||
     pathname.startsWith("/welcome")
   );
 }

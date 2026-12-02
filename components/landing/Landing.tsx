@@ -1018,9 +1018,12 @@ export default function Landing({ redirectMembers = false }: { redirectMembers?:
             <BoltMark className="lp-lockup-bolt" /> Racked × Bijlee Run Club · Pune
           </span>
           <nav aria-label="Footer">
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/prize-rules">Prize rules</Link>
+            <Link href="/help">Help</Link>
             <a href="#brands">For brands</a>
             <a href="#gyms">For gyms</a>
-            <Link href="/privacy">Privacy</Link>
             <a href={BIJLEE_INSTAGRAM} target="_blank" rel="noopener noreferrer">
               Instagram
             </a>
@@ -1029,6 +1032,7 @@ export default function Landing({ redirectMembers = false }: { redirectMembers?:
             </a>
           </nav>
         </div>
+        <p className="lp-wrap lp-footer-note">© {new Date().getFullYear()} Racked · For members 18+ · Train at your own risk</p>
       </footer>
     </div>
   );

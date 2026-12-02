@@ -106,11 +106,18 @@ function Join() {
                 {busy ? "Opening Google…" : "Join with Google"}
               </span>
             </button>
-            <p className="join-fine">
-              No password · about 10 seconds ·{" "}
+            <p className="join-fine" data-testid="join-fine">
+              No password · about 10 seconds
+              <br />
+              By joining you agree to the{" "}
+              <Link href="/terms" className="link">
+                Terms
+              </Link>{" "}
+              and{" "}
               <Link href="/privacy" className="link">
-                privacy
+                Privacy policy
               </Link>
+              . For members 18+.
             </p>
           </section>
         )}

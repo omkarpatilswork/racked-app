@@ -907,7 +907,15 @@ html:has(.lp) {
 }
 .lp-footer nav {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.lp-footer-note {
+  margin: 14px auto 0;
+  font: 500 12px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--mute);
+  opacity: 0.8;
 }
 .lp-footer a {
   text-decoration: none;

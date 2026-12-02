@@ -29,29 +29,29 @@ export default function LockedMachine({ machine }: { machine: Machine }) {
               <Icon name="lock" />
             </div>
             <div>
-              <h2 style={{ fontSize: 17, margin: 0 }}>Tap or scan to log here</h2>
+              <h2 style={{ fontSize: 17, margin: 0 }}>Scan or tap the card to log here</h2>
               <p className="muted" style={{ margin: "4px 0 0", fontSize: 13.5 }}>
-                To keep the leaderboard honest, sets can only be logged at the machine.
+                Each scan or tap opens logging for 30 minutes. That keeps the leaderboard honest.
               </p>
             </div>
           </div>
           <div className="stack" style={{ marginTop: 16 }}>
             <div className="ob-step">
               <div className="n">
-                <Icon name="nfc" />
+                <Icon name="qr" />
               </div>
               <div>
-                <b>Tap the sticker</b>
-                <span>Hold the top of your phone against the Racked sticker on the machine.</span>
+                <b>Scan the card</b>
+                <span>Open your camera and point it at the QR code on the Racked card on this machine.</span>
               </div>
             </div>
             <div className="ob-step">
               <div className="n">
-                <Icon name="qr" />
+                <Icon name="nfc" />
               </div>
               <div>
-                <b>Or scan the QR code</b>
-                <span>Open your camera and point it at the code next to the sticker.</span>
+                <b>Or tap it</b>
+                <span>Hold the top of your phone against the card.</span>
               </div>
             </div>
           </div>

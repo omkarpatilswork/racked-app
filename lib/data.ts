@@ -768,10 +768,11 @@ export async function fetchMachineLimits(supabase: Client): Promise<Record<strin
 export function friendlyDbError(err: unknown): string | null {
   const e = err as { code?: string; message?: string } | null;
   // RK001 over max weight, RK002 over max reps, RK003 unknown machine/side,
-  // RK004 odd weight step, RK005 too fast / daily cap (0010_staff_moderation.sql)
+  // RK004 odd weight step, RK005 too fast / daily cap (0010_staff_moderation.sql),
+  // RK006 no live tap pass for this machine (0018_tap_passes.sql)
   // RK101-RK112: rewards (not available, out of stock, already claimed, need
   // more XP, already awarded, still running...) (0011_rewards.sql)
-  if (e && e.code && /^RK(00[1-5]|1[01]\d|20\d|30\d)$/.test(e.code) && e.message) return e.message;
+  if (e && e.code && /^RK(00[1-6]|1[01]\d|20\d|30\d)$/.test(e.code) && e.message) return e.message;
   return null;
 }
 

@@ -163,9 +163,9 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
   {
     const { ctx, page, st, errors } = await open(browser, "/settings", (s) => ((s.storageFiles = [{ name: "a.jpg", id: "1" }, { name: "b.jpg", id: "2" }]), s));
     await page.waitForSelector('[data-testid="profile-form"]');
-    check("settings: three groups (You, App, Account)", (await page.locator(".list-title").allTextContents()).map((t) => t.trim()).join(",") === "You,App,Account");
+    check("settings: four groups (You, App, Privacy & legal, Account)", (await page.locator(".list-title").allTextContents()).map((t) => t.trim()).join(",") === "You,App,Privacy & legal,Account");
     check("settings: Save only shows after a change", (await page.locator('[data-testid="profile-save"]').count()) === 0);
-    check("settings: privacy under Account", (await page.locator('[data-testid="settings-privacy"]').getAttribute("href")) === "/privacy");
+    check("settings: privacy policy link", (await page.locator('[data-testid="settings-privacy"]').getAttribute("href")) === "/privacy");
     await page.locator("#display-name").fill("me@mail.com");
     await page.locator('[data-testid="profile-save"]').click();
     check("name with @ rejected in form", (await page.locator("#display-name-hint").textContent()).includes("@"));
@@ -255,7 +255,7 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
   {
     const { ctx, page } = await open(browser, "/machine/chest-press-02");
     await page.waitForSelector('[data-testid="locked-machine"]');
-    check("locked page explains how to tap in", (await page.getByText("Tap the sticker").count()) === 1);
+    check("locked page explains how to scan or tap in", (await page.getByText("Scan the card", { exact: true }).count()) === 1);
     await page.getByRole("link", { name: /How to use it/ }).click();
     await page.waitForURL(/guide/);
     await page.waitForSelector(".exercise-stage");

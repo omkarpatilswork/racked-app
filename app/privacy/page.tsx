@@ -1,86 +1,180 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Icon from "@/components/Icon";
+import LegalPage from "@/components/legal/LegalPage";
+import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Privacy & your data",
-  description: "What Racked stores, who can see it, and how to delete it.",
+  title: "Privacy policy",
+  description: "What Racked keeps, why, who can see it, and how to download or delete it.",
 };
+
+const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;
+
+const DATA: [string, string, string][] = [
+  ["Google name, email, photo", "Sign in, your name on boards", "Until you delete your account"],
+  ["Sets, personal bests, streak, XP", "Your log, boards, prizes", "Until you delete your account"],
+  ["Body weight and board (men / women)", "Fair strength scores", "Until you delete your account"],
+  ["Photos, posts, comments, kudos", "The feed (you choose)", "Until you delete them"],
+  ["Instagram handle", "Shown to members (optional)", "Until you remove it"],
+  ["Agreement to these rules", "Proof you agreed, and your age", "Until you delete your account"],
+  ["Card scans and taps", "Which machines get used", "Kept as counts; unlinked from you when you delete"],
+];
 
 export default function PrivacyPage() {
   return (
-    <>
-      <div className="topbar">
-        <Link href="/settings" className="iconbtn" aria-label="Back">
-          <Icon name="back" />
-        </Link>
-        <div className="topbar-title">Privacy</div>
-        <div style={{ width: 42 }} />
-      </div>
-      <article className="page prose" style={{ paddingBottom: 24 }}>
-        <h1 style={{ fontSize: 26, margin: "8px 0 6px" }}>Your data, in plain words</h1>
-        <p>A short summary of what Racked keeps, who can see it, and how to remove it.</p>
-
-        <h2>What we store</h2>
-        <ul>
-          <li>
-            <b>From Google sign-in:</b> your name, email address and profile picture. Your email is only used to sign you in — it&rsquo;s never shown to
-            other members.
-          </li>
-          <li>
-            <b>What you log:</b> each set (machine, weight, reps, time), your personal bests, XP, levels and the days you trained.
-          </li>
-          <li>
-            <b>Only if you add them:</b> your Instagram handle, pre/post workout photos, posts and comments, kudos you give, and feedback you send about a machine.
-          </li>
-          <li>
-            <b>For the strength boards:</b> your body weight and your board (Men, Women or Prefer not to say). Each set remembers your body
-            weight on the day, so boards can rank by your score (kg lifted ÷ body weight × 100).
-          </li>
-          <li>
-            <b>Machine taps:</b> which machine was tapped or scanned and when, so the gym can see which equipment gets used.
-          </li>
-          <li>
-            <b>On your phone:</b> small settings like light/dark mode, rest-timer length and vibration, plus a sign-in cookie.
-          </li>
-        </ul>
-
-        <h2>Who can see what</h2>
-        <ul>
-          <li>
-            <b>Other signed-in members</b> see your display name, picture, sets and personal bests on the gym feed and leaderboards, your Instagram handle
-            if you added one, and any photos you chose to share.
-          </li>
-          <li>
-            <b>The gym TV screen</b> (public, shown in the gym) shows first names and top lifts only.
-          </li>
-          <li>
-            <b>Your body weight</b> is never shown to other members or on the TV. Only you and gym staff (who weigh prize winners at the
-            desk) see the number. Members who sign in can see your score, kg moved and heaviest lifts on the Ranks page, so someone comparing
-            your score and your heaviest lift on the same machine could work out a rough body weight. Which board you&rsquo;re on
-            (Men&rsquo;s or Women&rsquo;s) shows wherever you rank.
-          </li>
-          <li>
-            <b>Gym staff</b> can see logged sets and machine feedback, plus photos that are shared or have been reported — so they can keep
-            things fair and safe. Photos you keep as &ldquo;Only me&rdquo; are visible to you alone.
-          </li>
-          <li>
-            <b>Photos</b> are stored privately and shown through short-lived links. Turn sharing off or delete a photo any time from your Profile.
-          </li>
-        </ul>
-
-        <h2>Where it&rsquo;s kept</h2>
-        <p>Racked runs on Supabase (database, sign-in and photo storage) and Vercel (website hosting).</p>
-
-        <h2>Deleting your account</h2>
-        <p>
-          Go to <Link href="/settings" className="link">Settings</Link> → <b>Delete account</b>. This permanently removes your profile, every set and
-          personal best, your streak, kudos and photos. Machine feedback and tap counts stay in the gym&rsquo;s totals but are no longer linked to you.
-        </p>
-
-        <h2>Questions</h2>
-        <p>Ask at the front desk or message the Bijlee team and we&rsquo;ll help.</p>
-      </article>
-    </>
+    <LegalPage
+      current="/privacy"
+      title="Privacy policy"
+      summaryTitle="In plain words"
+      summary={[
+        <>We keep your Google name, email and photo, and the sets you log.</>,
+        <>Other members see your name, lifts and the photos you share. Never your email or body weight.</>,
+        <>We never sell your data. Partner brands only see totals, never you.</>,
+        <>Download or delete everything any time in Settings.</>,
+      ]}
+      extra={
+        <div className="legal-table-wrap">
+          <table className="legal-table">
+            <thead>
+              <tr>
+                <th>What</th>
+                <th>Why</th>
+                <th>Kept</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DATA.map(([a, b, c]) => (
+                <tr key={a}>
+                  <td>{a}</td>
+                  <td>{b}</td>
+                  <td>{c}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      }
+      sections={[
+        {
+          title: "Who looks after your data",
+          body: (
+            <p>
+              Racked is run by {LEGAL.operator}, {LEGAL.city} (&ldquo;we&rdquo;). We decide what Racked keeps and why. Write to {mail} about anything
+              in this policy.
+            </p>
+          ),
+        },
+        {
+          title: "What we collect, and why",
+          body: (
+            <ul>
+              <li><b>From Google sign-in:</b> your name, email and profile picture, to sign you in and show your name. Your email is never shown to other members.</li>
+              <li><b>What you log:</b> each set (machine, weight, reps, time), personal bests, XP, streaks and the days you trained, to run your log, the boards and prizes.</li>
+              <li><b>Body weight and board:</b> so strength boards are fair (score = kg lifted ÷ body weight × 100).</li>
+              <li><b>Only if you add them:</b> Instagram handle, photos, posts, comments, kudos and machine feedback.</li>
+              <li><b>Card scans and taps:</b> which card was scanned and when, to open logging for {LEGAL.windowMinutes} minutes and to count how much each machine is used.</li>
+              <li><b>Your agreement:</b> when you agreed to these rules, which version, and that you confirmed you&rsquo;re {LEGAL.minAge}+.</li>
+              <li><b>On your phone:</b> small settings (theme, rest timer, vibration) and a sign-in cookie. No advertising trackers.</li>
+            </ul>
+          ),
+        },
+        {
+          title: "Who can see what",
+          body: (
+            <ul>
+              <li><b>Other members</b> see your name, picture, sets and personal bests, your Instagram handle if you added one, and photos you chose to share.</li>
+              <li><b>Gym staff</b> see logged sets, feedback, shared or reported photos and body weight (they weigh prize winners at the desk). Photos kept as &ldquo;Only me&rdquo; are yours alone.</li>
+              <li><b>Partner brands</b> see totals only: how many people took part, how many sets. Never names or emails.</li>
+              <li><b>Nobody</b> sees your email or exact body weight except you and staff. Someone comparing your score with a heavy lift could guess a rough body weight.</li>
+            </ul>
+          ),
+        },
+        {
+          title: "The gym TV and leaderboards",
+          body: (
+            <p>
+              The TV in the gym shows first names and top lifts. Turn off <b>Show me on the gym TV</b> in Settings and you appear as
+              &ldquo;Member&rdquo; on the TV and every board instead; your scores still count.
+            </p>
+          ),
+        },
+        {
+          title: "Photos and posts",
+          body: (
+            <p>
+              Photos are stored privately and shown through short-lived links. You choose who sees each one, and can stop sharing or delete it any
+              time from your Profile.
+            </p>
+          ),
+        },
+        {
+          title: "Where your data is kept",
+          body: (
+            <p>
+              Racked runs on Supabase (database, sign-in, photos), Vercel (website) and Google (sign-in). They store data for us on their servers,
+              which may be outside India, and may only use it to run Racked. We never sell or rent your data.
+            </p>
+          ),
+        },
+        {
+          title: "How long we keep it",
+          body: (
+            <p>
+              Until you delete your account (or the item). Deleting your account removes your profile, sets, personal bests, streak, kudos, posts and
+              photos for good. Machine feedback and scan counts stay as totals, no longer linked to you. Backups are overwritten within a few days.
+            </p>
+          ),
+        },
+        {
+          title: "Your rights: see, correct, delete",
+          body: (
+            <ul>
+              <li><b>See it:</b> Settings → Download my data gives you everything in one file, straight away.</li>
+              <li><b>Correct it:</b> change your name, handle and body weight in Settings, or ask staff to fix a set.</li>
+              <li><b>Delete it:</b> Settings → Delete account. Instant and permanent.</li>
+              <li><b>Take back your yes:</b> deleting your account withdraws your agreement. Turning off the TV switch stops your name showing.</li>
+              <li><b>Nominate someone</b> to act for you if you can&rsquo;t: write to {mail}.</li>
+            </ul>
+          ),
+        },
+        {
+          title: `Children (under ${LEGAL.minAge})`,
+          body: (
+            <p>
+              Racked is only for people {LEGAL.minAge} and over, and we don&rsquo;t knowingly keep children&rsquo;s data. If you tell us during sign-up
+              that you&rsquo;re under {LEGAL.minAge}, the account is deleted straight away. If you think a child is using Racked, write to {mail}.
+            </p>
+          ),
+        },
+        {
+          title: "If something goes wrong",
+          body: (
+            <p>
+              If your data is ever exposed, we&rsquo;ll tell you in the app and by email without delay: what happened, what it means for you and what
+              we&rsquo;re doing. We&rsquo;ll also report it to India&rsquo;s Data Protection Board as the law requires.
+            </p>
+          ),
+        },
+        {
+          title: "Complaints",
+          body: (
+            <p>
+              Write to our grievance officer at {mail} (see <Link href="/help">Help &amp; complaints</Link>). We reply within {LEGAL.replyHours} hours
+              and resolve within {LEGAL.resolveDays} days. If you&rsquo;re not happy with our answer, you can complain to the Data Protection Board of
+              India.
+            </p>
+          ),
+        },
+        {
+          title: "Changes to this policy",
+          body: (
+            <p>
+              If we change what we collect or why, we&rsquo;ll show you what changed in the app and ask you to agree again. The version and date are at
+              the top of this page.
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }

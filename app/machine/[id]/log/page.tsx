@@ -19,7 +19,9 @@ import RestTimer from "@/components/RestTimer";
 import { haptic } from "@/lib/haptics";
 import { timeAgo } from "@/lib/time";
 import { toast } from "@/lib/toast";
-import { useMachineLock } from "@/lib/machineLock";
+import { getUnlockEnd, useMachineLock } from "@/lib/machineLock";
+import Sheet from "@/components/Sheet";
+import { LEGAL } from "@/lib/legal";
 import { shouldAskBody, useMyBody } from "@/components/BodySheet";
 import { openBodySheet } from "@/lib/body";
 import { MACHINE_MAP, resolveMachineView } from "@/lib/machines";
@@ -59,6 +61,23 @@ function LogSetPageInner({ params }: { params: { id: string } }) {
   // will almost always just be reading the sessionStorage unlock that page
   // already set — see lib/machineLock.ts.
   const lockStatus = useMachineLock(machine, searchParams.get("tap"));
+
+  // The logging window (0019: 30 minutes after each scan or tap). A small
+  // timer shows the minutes left; when it runs out, or the database says the
+  // pass has ended (RK006), "Time's up" explains what to do.
+  const [windowEnd, setWindowEnd] = useState<number | null>(null);
+  const [clock, setClock] = useState(() => Date.now());
+  const [timeUp, setTimeUp] = useState(false);
+  useEffect(() => {
+    if (!machine || lockStatus !== "unlocked") return;
+    setWindowEnd(getUnlockEnd(machine.id));
+    const t = window.setInterval(() => setClock(Date.now()), 15000);
+    return () => window.clearInterval(t);
+  }, [machine, lockStatus]);
+  const minsLeft = windowEnd ? Math.max(0, Math.ceil((windowEnd - clock) / 60000)) : null;
+  useEffect(() => {
+    if (minsLeft === 0) setTimeUp(true);
+  }, [minsLeft]);
 
   const [mine, setMine] = useState<StatsRow | null>(null);
   const [weight, setWeight] = useState(0);
@@ -263,7 +282,8 @@ function LogSetPageInner({ params }: { params: { id: string } }) {
         .catch(() => undefined);
     } catch (err) {
       console.error(err);
-      toast(friendlyDbError(err) ?? "Couldn't save that set — check your connection and tap Log again");
+      if ((err as { code?: string } | null)?.code === "RK006") setTimeUp(true);
+      else toast(friendlyDbError(err) ?? "Couldn't save that set — check your connection and tap Log again");
     } finally {
       setSaving(false);
     }
@@ -313,6 +333,11 @@ function LogSetPageInner({ params }: { params: { id: string } }) {
               <span className="pill" data-testid="last-pill">
                 Last {lastSet.weight}
                 {machine.unit} × {lastSet.reps} · {timeAgo(lastSet.created_at)}
+              </span>
+            )}
+            {minsLeft !== null && minsLeft > 0 && (
+              <span className="pill" data-testid="window-pill">
+                <Icon name="timer" /> Logging open · {minsLeft} min left
               </span>
             )}
           </div>
@@ -408,6 +433,29 @@ function LogSetPageInner({ params }: { params: { id: string } }) {
           )}
         </div>
       </div>
+      <Sheet open={timeUp} onClose={() => setTimeUp(false)} title={`Time\u2019s up on ${view.label}`} testId="time-up">
+        <div className="timeup">
+          <div className="timeup-icon" aria-hidden="true">
+            <Icon name="timer" />
+          </div>
+          <p className="muted">
+            Logging stays open for {LEGAL.windowMinutes} minutes after you scan or tap the card. Scan or tap it again to keep going.
+          </p>
+          {sessionSets.length > 0 && (
+            <div className="card timeup-saved">
+              {sessionSets.length === 1 ? "Your set was saved." : `Your ${sessionSets.length} sets were saved.`}
+            </div>
+          )}
+          <button
+            type="button"
+            className="btn btn-yellow btn-lg"
+            onClick={() => router.push(`/machine/${machine.id}${modeParam ? `?mode=${modeParam}` : ""}`)}
+            data-testid="time-up-ok"
+          >
+            Got it
+          </button>
+        </div>
+      </Sheet>
       {sessionShare && <ShareStudio story={sessionShare} title="Share today's best" onClose={() => setSessionShare(null)} />}
       {result && (
         <SetResultModal

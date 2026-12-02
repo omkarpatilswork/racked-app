@@ -18,10 +18,12 @@ import { PREF_HAPTICS, PREF_REST, readPref, writePref } from "@/lib/prefs";
 import { canPromptInstall, isIOS, isStandalone, onInstallChange, promptInstall } from "@/lib/install";
 import { haptic } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
+import { downloadMyData, setShowOnTv } from "@/lib/consent";
+import { LEGAL_LINKS } from "@/lib/legal";
 
-// Settings v2 (Nov 2026, Omi: simpler, less text): three groups, You · App ·
-// Account, one line per row with the value on the right, short notes, and the
-// Save button only once something changed.
+// Settings v2 (Nov 2026, Omi: simpler, less text): groups You · App ·
+// Privacy & legal · Account, one line per row with the value on the right,
+// short notes, and the Save button only once something changed.
 export default function SettingsPage() {
   const { session, loading } = useAuth();
   const [signIn, setSignIn] = useState(false);
@@ -56,6 +58,7 @@ export default function SettingsPage() {
           )}
         </section>
         <AppSection />
+        <PrivacySection signedIn={!!session} />
         <AccountSection signedIn={!!session} />
         <p className="faint center" style={{ fontSize: 12, margin: "8px 0 0" }}>
           Racked × Bijlee
@@ -362,6 +365,111 @@ function InstallRow() {
   );
 }
 
+// Privacy & legal (go-live, 0019): the TV switch, Download my data, and every
+// rule page. The switch and download only show once 0019 has been run.
+function PrivacySection({ signedIn }: { signedIn: boolean }) {
+  const { profile, setProfileData } = useAuth();
+  const supabase = useMemo(() => createClient(), []);
+  const ready = signedIn && !!profile && typeof profile.show_on_tv === "boolean";
+  const onTv = profile?.show_on_tv !== false;
+  const [busy, setBusy] = useState<"tv" | "data" | null>(null);
+
+  return (
+    <section aria-labelledby="set-legal">
+      <div className="list-title" id="set-legal">
+        Privacy &amp; legal
+      </div>
+      <div className="list">
+        {ready && (
+          <>
+            <button
+              type="button"
+              className="list-row"
+              role="switch"
+              aria-checked={onTv}
+              disabled={busy === "tv"}
+              onClick={async () => {
+                if (!profile) return;
+                const next = !onTv;
+                setBusy("tv");
+                setProfileData({ ...profile, show_on_tv: next });
+                try {
+                  await setShowOnTv(supabase, next);
+                  toast(next ? "Your name shows on the TV again" : "You now show as \u201cMember\u201d on the TV and boards");
+                } catch (err) {
+                  console.error(err);
+                  setProfileData({ ...profile, show_on_tv: onTv });
+                  toast("Couldn't save — check your connection and try again");
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              data-testid="settings-tv"
+            >
+              <span className="lr-icon">
+                <Icon name="tv" />
+              </span>
+              <span className="lr-body">
+                Show me on the gym TV
+                <div className="lr-sub">Off: you show as &ldquo;Member&rdquo; on the TV and boards.</div>
+              </span>
+              <span className="switch" aria-hidden="true">
+                <i />
+              </span>
+            </button>
+            <button
+              type="button"
+              className="list-row"
+              disabled={busy === "data"}
+              onClick={async () => {
+                setBusy("data");
+                try {
+                  await downloadMyData(supabase);
+                  toast("Downloaded: your Racked data");
+                } catch (err) {
+                  console.error(err);
+                  toast("Couldn't download — check your connection and try again");
+                } finally {
+                  setBusy(null);
+                }
+              }}
+              data-testid="settings-download"
+            >
+              <span className="lr-icon">
+                <Icon name="download" />
+              </span>
+              <span className="lr-body">
+                {busy === "data" ? "Preparing…" : "Download my data"}
+                <div className="lr-sub">Your profile, sets and posts in one file</div>
+              </span>
+              <Icon name="chev" />
+            </button>
+          </>
+        )}
+        {LEGAL_LINKS.map((l) => (
+          <Link key={l.href} href={l.href} className="list-row" data-testid={l.href === "/privacy" ? "settings-privacy" : undefined}>
+            <span className="lr-icon">
+              <Icon name={l.icon} />
+            </span>
+            <span className="lr-body">{l.label}</span>
+            <Icon name="chev" />
+          </Link>
+        ))}
+        <Link href="/help" className="list-row" data-testid="settings-help">
+          <span className="lr-icon">
+            <Icon name="info" />
+          </span>
+          <span className="lr-body">
+            Help &amp; complaints
+            <div className="lr-sub">We reply within 24 hours</div>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function AccountSection({ signedIn }: { signedIn: boolean }) {
   const { session, profile, signOut } = useAuth();
   // Self-service delete needs database update 0009 (adds onboarded_at and
@@ -373,19 +481,13 @@ function AccountSection({ signedIn }: { signedIn: boolean }) {
   const [confirm, setConfirm] = useState<"signout" | "delete" | null>(null);
   const [busy, setBusy] = useState(false);
 
+  if (!signedIn) return null;
   return (
     <section aria-labelledby="set-account">
       <div className="list-title" id="set-account">
         Account
       </div>
       <div className="list">
-        <Link href="/privacy" className="list-row" data-testid="settings-privacy">
-          <span className="lr-icon">
-            <Icon name="shield" />
-          </span>
-          <span className="lr-body">Privacy &amp; your data</span>
-          <Icon name="chev" />
-        </Link>
         {signedIn && (
           <>
             <div className="list-row" style={{ cursor: "default" }}>

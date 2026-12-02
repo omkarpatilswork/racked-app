@@ -922,9 +922,14 @@ function PartnerSlide({ partner: p, product, origin, feed }: { partner: TvPartne
       {prizePhoto && <PrizePhoto src={prizePhoto} className="tv2-adprod" />}
       <div className="tv-ad-shade" aria-hidden />
       <div className="tv-ad-copy tv2-adcopy">
-        {prize && (
+        {prize ? (
           <div className="tv2-badge" data-testid="tv-ad-prize">
             <Icon name="star" /> Prize partner · {prizeRankLabel(prize)} {prize.title}
+          </div>
+        ) : (
+          // every brand ad says it's an ad (ASCI)
+          <div className="tv2-badge" data-testid="tv-ad-partner">
+            Partner
           </div>
         )}
         <div className="tv-ad-brand tv2-adlogo">
