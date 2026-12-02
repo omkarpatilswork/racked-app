@@ -22,17 +22,12 @@ type Gsap = typeof import("gsap").gsap;
 // screenshots (public/landing/app/*.webp, taken from the app with sample
 // names), For brands, "One loop" + For gyms. The long scroll walkthrough and
 // "Built to keep you coming back" are switched off, not deleted.
+// Hero v3 (Dec 2026, Omi: "too hard to understand what Racked is, too
+// cluttered"): a headline that says what it is, one sentence on how, and one
+// picture of the three real things (the machine card, the app, the gym TV)
+// with hand-written 1 · 2 · 3 notes. It replaced the 5-step flow cards.
 const SHOW_STORY = false;
 const SHOW_FEATURES = false;
-
-// How it works, on the first screen: five steps, a few words each
-const FLOW = [
-  { no: "01", title: "Tap or scan", sub: "the sticker on the machine", vis: "sticker" },
-  { no: "02", title: "Sign in", sub: "the site opens · one tap", vis: "google" },
-  { no: "03", title: "Log your set", sub: "weight and reps", vis: "set" },
-  { no: "04", title: "You\u2019re on the board", sub: "Men\u2019s & Women\u2019s", vis: "board" },
-  { no: "05", title: "Compete & win", sub: "prizes every week", vis: "win" },
-] as const;
 
 const APP_SCREENS = [
   { no: "01", src: "/landing/app/home.webp", title: "Home", sub: "Your gym\u2019s feed" },
@@ -120,42 +115,6 @@ const faq = (gym: Gym) => [
     a: "Settings → Delete account. It removes your sets, PBs, photos and everything else, for good.",
   },
 ];
-
-// The tiny picture on each step of the first-screen flow
-function FlowVisual({ kind }: { kind: (typeof FLOW)[number]["vis"] }) {
-  if (kind === "sticker")
-    return (
-      <span className="lp3-sticker">
-        <BoltMark />
-      </span>
-    );
-  if (kind === "google")
-    return (
-      <span className="lp3-g">
-        <b>G</b>Continue
-      </span>
-    );
-  if (kind === "set")
-    return (
-      <span className="lp3-set">
-        50<small>kg</small> × 10
-      </span>
-    );
-  if (kind === "board")
-    return (
-      <span className="lp3-row">
-        <span>2</span>You <em>255</em>
-      </span>
-    );
-  return (
-    <span className="lp3-win">
-      <span>
-        <Icon name="trophy" />
-      </span>
-      #1 wins
-    </span>
-  );
-}
 
 function Arrow() {
   return (
@@ -367,13 +326,6 @@ export default function Landing({ redirectMembers = false }: { redirectMembers?:
           stagger: 0.05,
           scrollTrigger: { trigger: ".lp-giant", start: "top 92%", once: true },
         });
-        // hero phone drifts up a little as you scroll away
-        gsap.to(".lp-hero-phone", {
-          yPercent: -10,
-          rotate: -2,
-          ease: "none",
-          scrollTrigger: { trigger: ".lp-hero", start: "top top", end: "bottom top", scrub: true },
-        });
         // the live ticker leans into the scroll, like a broadcast strap
         const lean = gsap.quickTo(".lp-ticker-band", "skewY", { duration: 0.5, ease: "power3.out" });
         ScrollTrigger.create({
@@ -538,64 +490,88 @@ export default function Landing({ redirectMembers = false }: { redirectMembers?:
 
       {/* ---------------------------------------------------------------- hero */}
       <section className="lp-hero" aria-labelledby="lp-hero-title">
-        <svg className="lp-strike" viewBox="0 0 1630 1630" aria-hidden="true">
-          <path d="M598 441L1368 439L1200 655L1290 659L1237 812L315 1239L684 775L482 775Z" />
-          <path className="y" d="M598 441L232 905L431 905L315 1239L684 775L482 775Z" />
-        </svg>
-        <div className="lp-flash" aria-hidden="true" />
         <div className="lp-wrap lp-hero-grid">
           <div className="lp-hero-copy">
             <p className="lp-kicker">
               <i className="lp-live-dot" />
               <span>
-                Live at {gym.name}
+                Live now at {gym.name}
                 {gym.location ? `, ${gym.location.split(",").pop()?.trim()}` : ""}
-                <span className="lp3-by"> · by Bijlee Run Club</span>
               </span>
             </p>
             <h1 id="lp-hero-title" className="lp-hero-title">
-              <span className="l1">Tap or scan.</span>
-              <span className="l2">Log. Win</span>
+              <span className="l1">Every machine</span>{" "}
+              <span className="l2">has a</span>{" "}
               <span className="l3">
-                <em>rewards.</em>
+                <em>leaderboard.</em>
               </span>
             </h1>
-            <p className="lp-lede">The gym app with nothing to download.</p>
+            <p className="lp-lede">
+              Scan the card on the machine, log your set, and your name goes up on the gym TV.{" "}
+              <b>Top lifters win prizes every week.</b>
+            </p>
             <div className="lp-hero-actions">
               <StartButton testId="lp-hero-cta" />
-              <a href="#brands" className="lp-textlink" data-testid="lp-hero-brands">
+              <a href="#brands" className="lp-hero-link" data-testid="lp-hero-brands">
                 For brands <span aria-hidden="true">→</span>
               </a>
             </div>
-            <p className="lp-fine">Free · No download · One-tap Google sign-in</p>
+            <p className="lp-hero-fine">No app to download. Sign in with Google in one tap.</p>
           </div>
-          <div className="lp-hero-visual">
-            <div className="lp-hero-phone">
+
+          {/* How it works, as one picture: the card on the machine, the app, the gym TV */}
+          <div className="lp-hv" id="how" data-testid="lp-how">
+            <h2 className="sr-only">How it works</h2>
+            <div className="lp-hv-tv" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/landing/hero/tv-board.webp" alt="" width={1280} height={720} decoding="async" />
+            </div>
+            <div className="lp-hv-card" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/landing/hero/card.webp" alt="" width={636} height={639} decoding="async" />
+            </div>
+            <div className="lp-hv-phone">
               <Phone>
-                <AppShot src="/landing/app/home.webp" alt="The Racked Home screen: Log a set and the gym feed" eager />
+                <AppShot src="/landing/app/log.webp" alt="" eager />
               </Phone>
             </div>
-            <div className="lp-hero-tag" aria-hidden="true">
-              <span>PB</span> 60 kg × 8
-            </div>
-          </div>
-        </div>
-        <div className="lp-wrap lp3-flow" id="how" data-testid="lp-flow">
-          <h2 className="lp3-flow-h">How it works · about 20 seconds</h2>
-          <ol>
-            {FLOW.map((f, i) => (
-              <li key={f.no} className="lp3-step" style={{ ["--i" as string]: i }}>
-                <span className="lp3-vis" aria-hidden="true">
-                  <FlowVisual kind={f.vis} />
-                </span>
-                <span className="lp3-t">
-                  <i>{f.no}</i>
-                  {f.title}
-                </span>
-                <span className="lp3-s">{f.sub}</span>
+            <ol className="lp-hv-notes">
+              <li className="n1">
+                <b aria-hidden="true">1</b>tap or scan<small>the card on the machine</small>
               </li>
-            ))}
-          </ol>
+              <li className="n2">
+                <b aria-hidden="true">2</b>log your set<small>weight and reps</small>
+              </li>
+              <li className="n3">
+                <b aria-hidden="true">3</b>you&rsquo;re on the TV<small>top lifters win prizes</small>
+              </li>
+            </ol>
+            {/* hand-drawn arrows: "d" for the side-by-side layout, "m" for phones */}
+            <svg className="lp-hv-arrow d a1" viewBox="0 0 60 44" aria-hidden="true">
+              <path d="M8 40 C 10 26, 20 14, 40 8" />
+              <path d="M29 3 L 41 8 L 33 18" />
+            </svg>
+            <svg className="lp-hv-arrow d a2" viewBox="0 0 56 48" aria-hidden="true">
+              <path d="M52 40 C 38 40, 22 34, 10 18" />
+              <path d="M8 30 L 9 17 L 21 17" />
+            </svg>
+            <svg className="lp-hv-arrow d a3" viewBox="0 0 50 46" aria-hidden="true">
+              <path d="M10 42 C 10 28, 16 16, 30 6" />
+              <path d="M18 5 L 31 5 L 30 18" />
+            </svg>
+            <svg className="lp-hv-arrow m a1" viewBox="0 0 30 34" aria-hidden="true">
+              <path d="M22 32 C 22 22, 18 14, 10 6" />
+              <path d="M20 5 L 9 5 L 9 16" />
+            </svg>
+            <svg className="lp-hv-arrow m a2" viewBox="0 0 40 26" aria-hidden="true">
+              <path d="M2 22 C 14 24, 24 18, 34 8" />
+              <path d="M24 6 L 35 7 L 33 18" />
+            </svg>
+            <svg className="lp-hv-arrow m a3" viewBox="0 0 30 36" aria-hidden="true">
+              <path d="M6 34 C 6 24, 10 14, 18 6" />
+              <path d="M8 6 L 19 5 L 20 16" />
+            </svg>
+          </div>
         </div>
       </section>
 

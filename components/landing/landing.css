@@ -257,69 +257,48 @@ html:has(.lp) {
   color: var(--paper);
 }
 
-/* hero ---------------------------------------------------------------- */
+/* hero v3 (Dec 2026) -------------------------------------------------
+   Left: what Racked is (headline), how it works (one sentence) and the
+   button. Right (below on phones): one picture of the three real things,
+   the card on the machine, the app and the gym TV, with hand-written
+   1 · 2 · 3 notes. Every size in the picture is "N × unit", so it scales
+   as one piece: --m on phones/tablets (a 358-wide layout), --u side by
+   side (a 732-wide layout, 1 unit = 1px at 1440px). */
+@font-face {
+  /* Permanent Marker, Apache License 2.0, self-hosted (public/fonts) */
+  font-family: "Permanent Marker";
+  src: url("/fonts/permanent-marker-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 .lp-hero {
+  --hand: "Permanent Marker", "Comic Sans MS", cursive;
   margin-top: -68px;
-  padding: 116px 0 40px;
-  min-height: min(100svh, 1000px);
-  display: flex;
-  align-items: center;
+  padding: 100px 0 8px;
   overflow: clip;
-}
-.lp-strike {
-  position: absolute;
-  z-index: 0;
-  right: -52vw;
-  top: 34%;
-  width: 135vw;
-  opacity: 0.55;
-  pointer-events: none;
-}
-.lp-strike path {
-  fill: #141410;
-  stroke: rgba(255, 72, 44, 0.55);
-  stroke-width: 5;
-  stroke-dasharray: 6200;
-  stroke-dashoffset: 0;
-  animation: lpDraw 0.9s 0.05s var(--snap) both;
-}
-.lp-strike path.y {
-  fill: rgba(244, 180, 36, 0.07);
-  stroke: rgba(244, 180, 36, 0.6);
-}
-.lp-flash {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(60% 50% at 70% 30%, rgba(244, 180, 36, 0.55), transparent 70%);
-  opacity: 0;
-  animation: lpFlash 0.5s 0.12s ease-out both;
 }
 .lp-hero-grid {
   position: relative;
   z-index: 1;
-  width: 100%;
   display: grid;
-  gap: 28px;
+  gap: 44px;
 }
 .lp-kicker {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0;
-  font: 600 12px/1.3 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--mute);
+  margin: 0 0 18px;
+  font: 600 14px/1.3 var(--font-sans);
+  color: rgba(245, 244, 238, 0.72);
   animation: lpRise 0.6s 0.3s var(--snap) both;
 }
 .lp-hero-title {
-  margin: 18px 0 22px;
+  margin: 0;
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 11.4vw;
-  line-height: 0.96;
+  font-weight: 800;
+  font-size: clamp(30px, 10.2vw, 64px);
+  line-height: 1;
   letter-spacing: -0.05em;
 }
 /* Each line is painted straight away (good for load speed); a red slab
@@ -351,57 +330,342 @@ html:has(.lp) {
   animation-delay: 0.18s;
 }
 .lp-lede {
-  max-width: 34em;
-  margin: 0 0 30px;
-  font-size: clamp(16px, 1.35vw, 19px);
+  max-width: 470px;
+  margin: 18px 0 0;
+  font-size: 16.5px;
   line-height: 1.5;
-  color: #d7d6cc;
+  color: rgba(245, 244, 238, 0.78);
   animation: lpRise 0.6s 0.38s var(--snap) both;
+}
+.lp-lede b {
+  color: var(--paper);
+  font-weight: 700;
 }
 .lp-hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 22px 30px;
-  margin-bottom: 22px;
+  gap: 22px 36px;
+  margin-top: 28px;
   animation: lpRise 0.6s 0.46s var(--snap) both;
 }
-.lp-hero-copy .lp-fine {
+.lp-hero-link {
+  font: 700 16px/1 var(--font-sans);
+  text-decoration: none;
+  border-bottom: 2px solid var(--red);
+  padding-bottom: 6px;
+}
+.lp-hero-link:hover {
+  color: var(--red);
+}
+.lp-hero-fine {
+  margin: 18px 0 0;
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--mute);
   animation: lpRise 0.6s 0.54s var(--snap) both;
 }
-.lp-hero-visual {
+
+/* the picture: phones and tablets (card + phone, then the TV below) */
+.lp-hv {
+  --m: min(calc((100vw - 2 * var(--gut)) / 358), 1.5px);
   position: relative;
-  justify-self: center;
-  padding: 10px 0 30px;
+  width: calc(358 * var(--m));
+  height: calc(600 * var(--m));
+  margin: 0 auto;
 }
-.lp-hero-phone .lp-phone {
-  --pw: min(64vw, 260px);
-  transform: rotate(5deg);
-  animation: lpPhoneIn 0.9s 0.25s var(--snap) both;
-}
-.lp-hero-tag {
+.lp-hv-tv {
   position: absolute;
-  left: -22%;
-  bottom: 18%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background: var(--yellow);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(15px, 1.4vw, 21px);
-  white-space: nowrap;
-  transform: rotate(-7deg);
-  box-shadow: 5px 5px 0 var(--ink);
-  animation: lpTag 0.5s 0.85s var(--snap) both;
-  letter-spacing: -0.02em;
+  right: calc(-34 * var(--m));
+  top: calc(330 * var(--m));
+  width: calc(336 * var(--m));
+  padding: calc(6 * var(--m));
+  border-radius: calc(9 * var(--m));
+  background: #050504;
+  box-shadow:
+    0 0 0 1px #34342d,
+    0 30px 60px -24px rgba(0, 0, 0, 0.9),
+    0 0 120px -20px rgba(255, 72, 44, 0.16);
+  animation: lpHvRise 0.7s 0.2s var(--snap) both;
 }
-.lp-hero-tag span {
-  background: var(--ink);
+.lp-hv-tv img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(3 * var(--m));
+}
+.lp-hv-card {
+  position: absolute;
+  left: calc(-2 * var(--m));
+  top: calc(26 * var(--m));
+  width: calc(160 * var(--m));
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.7));
+  animation: lpHvCard 0.75s 0.32s var(--snap) both;
+}
+.lp-hv-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(9 * var(--m));
+}
+.lp-hv-phone {
+  position: absolute;
+  z-index: 2;
+  right: calc(10 * var(--m));
+  top: 0;
+  transform: rotate(4deg);
+  animation: lpHvPhone 0.85s 0.42s var(--snap) both;
+}
+.lp-hv-phone .lp-phone {
+  --pw: calc(156 * var(--m));
+}
+.lp-hv-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-hv-notes li {
+  position: absolute;
+  z-index: 3;
+  font: 400 calc(20 * var(--m)) / 1.05 var(--hand);
+  letter-spacing: 0.01em;
   color: var(--yellow);
-  padding: 3px 7px;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  animation: lpHvWrite 0.55s var(--snap) both;
+}
+.lp-hv-notes b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.2em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8em;
+  font-weight: 400;
+  line-height: 1;
+  transform: rotate(-6deg);
+}
+.lp-hv-notes small {
+  display: block;
+  margin: calc(4 * var(--m)) 0 0 1.75em;
+  font: 600 max(11px, calc(12.5 * var(--m))) / 1.3 var(--font-sans);
+  letter-spacing: 0;
+  color: rgba(245, 244, 238, 0.62);
+}
+.lp-hv-notes .n1 {
+  left: calc(4 * var(--m));
+  top: calc(214 * var(--m));
+  animation-delay: 0.95s;
+}
+.lp-hv-notes .n2 {
+  left: calc(4 * var(--m));
+  top: calc(270 * var(--m));
+  animation-delay: 1.15s;
+}
+.lp-hv-notes .n3 {
+  left: calc(4 * var(--m));
+  top: calc(546 * var(--m));
+  animation-delay: 1.35s;
+}
+.lp-hv-arrow {
+  position: absolute;
+  z-index: 3;
+  overflow: visible;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lp-hv-arrow path {
+  stroke-dasharray: 90;
+  animation: lpHvDraw 0.5s var(--snap) both;
+}
+.lp-hv-arrow.a1 path {
+  animation-delay: 1.05s;
+}
+.lp-hv-arrow.a2 path {
+  animation-delay: 1.25s;
+}
+.lp-hv-arrow.a3 path {
+  animation-delay: 1.45s;
+}
+.lp-hv-arrow.d {
+  display: none;
+}
+.lp-hv-arrow.m.a1 {
+  left: calc(118 * var(--m));
+  top: calc(184 * var(--m));
+  width: calc(30 * var(--m));
+  height: calc(34 * var(--m));
+}
+.lp-hv-arrow.m.a2 {
+  left: calc(178 * var(--m));
+  top: calc(252 * var(--m));
+  width: calc(40 * var(--m));
+  height: calc(26 * var(--m));
+}
+.lp-hv-arrow.m.a3 {
+  left: calc(224 * var(--m));
+  top: calc(522 * var(--m));
+  width: calc(30 * var(--m));
+  height: calc(36 * var(--m));
+}
+
+/* side by side: laptops and up */
+@media (min-width: 960px) {
+  .lp-hero {
+    --u: min(1px, 0.06944vw);
+    padding: calc(68px + 90 * var(--u)) 0 0;
+  }
+  .lp-hero-grid {
+    grid-template-columns: minmax(0, 1fr) calc(732 * var(--u));
+    align-items: center;
+    gap: 0 calc(12 * var(--u));
+  }
+  .lp-kicker {
+    margin-bottom: calc(26 * var(--u));
+    font-size: 15px;
+  }
+  .lp-hero-title {
+    font-size: max(40px, calc(68 * var(--u)));
+  }
+  .lp-lede {
+    max-width: max(300px, calc(470 * var(--u)));
+    margin-top: calc(28 * var(--u));
+    font-size: max(16px, calc(20 * var(--u)));
+  }
+  .lp-hero-actions {
+    margin-top: calc(40 * var(--u));
+  }
+  .lp-hero-fine {
+    margin-top: calc(26 * var(--u));
+    font-size: 14px;
+  }
+  .lp-hv {
+    width: calc(732 * var(--u));
+    height: calc(670 * var(--u));
+    margin: 0;
+  }
+  .lp-hv-tv {
+    right: 0;
+    top: 0;
+    width: calc(520 * var(--u));
+    padding: calc(9 * var(--u));
+    border-radius: calc(12 * var(--u));
+  }
+  .lp-hv-tv img {
+    border-radius: calc(4 * var(--u));
+  }
+  .lp-hv-card {
+    left: calc(-26 * var(--u));
+    top: calc(356 * var(--u));
+    width: calc(220 * var(--u));
+  }
+  .lp-hv-card img {
+    border-radius: calc(14 * var(--u));
+  }
+  .lp-hv-phone {
+    right: auto;
+    left: calc(206 * var(--u));
+    top: calc(228 * var(--u));
+  }
+  .lp-hv-phone .lp-phone {
+    --pw: calc(200 * var(--u));
+  }
+  .lp-hv-notes li {
+    font-size: max(16px, calc(25 * var(--u)));
+  }
+  .lp-hv-notes small {
+    margin-top: calc(6 * var(--u));
+    font-size: max(11px, calc(14 * var(--u)));
+  }
+  .lp-hv-notes .n1 {
+    left: calc(-6 * var(--u));
+    top: calc(612 * var(--u));
+  }
+  .lp-hv-notes .n2 {
+    left: calc(446 * var(--u));
+    top: calc(500 * var(--u));
+  }
+  .lp-hv-notes .n3 {
+    left: calc(478 * var(--u));
+    top: calc(356 * var(--u));
+    transform: rotate(-2deg);
+  }
+  .lp-hv-arrow.m {
+    display: none;
+  }
+  .lp-hv-arrow.d {
+    display: block;
+  }
+  .lp-hv-arrow.d.a1 {
+    left: calc(78 * var(--u));
+    top: calc(566 * var(--u));
+    width: calc(60 * var(--u));
+    height: calc(44 * var(--u));
+  }
+  .lp-hv-arrow.d.a2 {
+    left: calc(394 * var(--u));
+    top: calc(470 * var(--u));
+    width: calc(56 * var(--u));
+    height: calc(48 * var(--u));
+  }
+  .lp-hv-arrow.d.a3 {
+    left: calc(560 * var(--u));
+    top: calc(312 * var(--u));
+    width: calc(50 * var(--u));
+    height: calc(46 * var(--u));
+  }
+}
+@keyframes lpHvRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lpHvCard {
+  from {
+    opacity: 0;
+    transform: translate(-18px, 34px) rotate(-16deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-7deg);
+  }
+}
+@keyframes lpHvPhone {
+  from {
+    opacity: 0;
+    transform: translateY(48px) rotate(10deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(4deg);
+  }
+}
+/* the notes write themselves in, left to right */
+@keyframes lpHvWrite {
+  from {
+    clip-path: inset(-20% 100% -20% -10%);
+  }
+  to {
+    clip-path: inset(-20% -10% -20% -10%);
+  }
+}
+@keyframes lpHvDraw {
+  from {
+    stroke-dashoffset: 90;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* live ticker --------------------------------------------------------- */
@@ -1437,33 +1701,9 @@ html:has(.lp) {
   .lp-nav-links {
     display: flex;
   }
-  .lp-hero {
-    padding: 120px 0 56px;
-  }
-  .lp-hero-grid {
-    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
-    align-items: center;
-    gap: 40px;
-  }
-  .lp-hero-title {
-    font-size: clamp(60px, 7.2vw, 110px);
-  }
-  .lp-strike {
-    right: -5vw;
-    top: 7%;
-    width: min(64vw, 1060px);
-    opacity: 1;
-  }
   .lp-features .lp-h2,
   .lp-faq .lp-h2 {
     font-size: clamp(38px, 4.3vw, 70px);
-  }
-  .lp-hero-phone .lp-phone {
-    --pw: clamp(250px, 23vw, 340px);
-  }
-  .lp-hero-visual {
-    justify-self: end;
-    margin-right: 4%;
   }
   .lp-story-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1629,14 +1869,6 @@ html:has(.lp) {
     display: none;
   }
 }
-@media (max-width: 899px) {
-  .lp-hero {
-    min-height: 0;
-  }
-  .lp-hero-tag {
-    left: -16%;
-  }
-}
 
 /* --------------------------------------------------------- keyframes */
 @keyframes lpSettle {
@@ -1668,50 +1900,6 @@ html:has(.lp) {
     transform: none;
   }
 }
-@keyframes lpPhoneIn {
-  from {
-    opacity: 0;
-    transform: translate(70px, 50px) rotate(16deg);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(5deg);
-  }
-}
-@keyframes lpTag {
-  from {
-    opacity: 0;
-    transform: rotate(-22deg) scale(1.4);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-7deg) scale(1);
-  }
-}
-@keyframes lpDraw {
-  from {
-    stroke-dashoffset: 6200;
-    fill-opacity: 0;
-  }
-  70% {
-    fill-opacity: 0;
-  }
-  to {
-    stroke-dashoffset: 0;
-    fill-opacity: 1;
-  }
-}
-@keyframes lpFlash {
-  0% {
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 @keyframes lpMarquee {
   to {
     transform: translateX(-50%);
@@ -1739,17 +1927,10 @@ html:has(.lp) {
 }
 
 /* ==========================================================================
-   Landing v2 (Nov 2026): the 5-step flow on the first screen, the real app
-   in five screenshots, For brands, "One loop" + For gyms. Less text.
+   Landing v2 (Nov 2026): the real app in five screenshots, For brands,
+   "One loop" + For gyms. Less text. (Its first-screen 5-step flow was
+   replaced by hero v3 in Dec 2026, see "hero v3" above.)
    ========================================================================== */
-.lp-hero {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-}
-.lp3-by {
-  white-space: nowrap;
-}
 .lp-shot {
   position: absolute;
   inset: 0;
@@ -1760,220 +1941,6 @@ html:has(.lp) {
   display: block;
   width: 100%;
   height: auto;
-}
-
-/* the flow */
-.lp3-flow {
-  position: relative;
-  z-index: 1;
-  margin-top: 14px;
-}
-.lp3-flow-h {
-  margin: 0 0 12px;
-  font: 700 12px/1.2 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--yellow);
-}
-.lp3-flow ol {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.lp3-step {
-  position: relative;
-  display: grid;
-  grid-template-columns: 104px 1fr;
-  align-items: center;
-  gap: 1px 10px;
-  padding: 9px 12px 9px 10px;
-  border-radius: 20px;
-  border: 1px solid var(--line);
-  background: rgba(23, 23, 18, 0.94);
-}
-/* a red glow walks through the steps, one after the other */
-.lp3-step::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 1.5px solid rgba(255, 72, 44, 0.7);
-  background: linear-gradient(180deg, rgba(255, 72, 44, 0.16), rgba(255, 72, 44, 0.03));
-  opacity: 0;
-  pointer-events: none;
-  animation: lp3Glow 7.5s calc(var(--i, 0) * 1.5s) infinite;
-}
-.lp3-step:first-child::after {
-  opacity: 1;
-}
-@keyframes lp3Glow {
-  0% {
-    opacity: 0;
-  }
-  4%,
-  18% {
-    opacity: 1;
-  }
-  24%,
-  100% {
-    opacity: 0;
-  }
-}
-.lp3-step + .lp3-step::before {
-  content: "↓";
-  position: absolute;
-  left: 28px;
-  top: -15px;
-  width: 16px;
-  text-align: center;
-  color: var(--red);
-  font-weight: 900;
-  font-size: 13px;
-}
-.lp3-vis {
-  grid-row: span 2;
-  display: flex;
-  align-items: center;
-}
-.lp3-t {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 15.5px;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-.lp3-t i {
-  margin-right: 6px;
-  font: 700 11px/1 var(--font-mono);
-  font-style: normal;
-  letter-spacing: 0.12em;
-  color: var(--red);
-}
-.lp3-s {
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: var(--mute);
-}
-.lp3-sticker {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 72, 44, 0.35);
-}
-.lp3-sticker svg {
-  width: 26px;
-  height: 26px;
-}
-.lp3-sticker::after {
-  content: "";
-  position: absolute;
-  right: -12px;
-  top: 50%;
-  width: 10px;
-  height: 16px;
-  margin-top: -8px;
-  border: 2.5px solid var(--yellow);
-  border-left: 0;
-  border-radius: 0 14px 14px 0;
-  opacity: 0.85;
-}
-.lp3-g {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 10px 0 4px;
-  border-radius: 99px;
-  background: #fff;
-  color: #1a1a14;
-  font-weight: 800;
-  font-size: 12px;
-}
-.lp3-g b {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #f1f1ec;
-  color: #4285f4;
-  font-family: var(--font-display);
-  font-size: 13px;
-}
-.lp3-set {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  padding: 6px 10px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: #0d0d0a;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 17px;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-.lp3-set small {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--mute);
-}
-.lp3-row,
-.lp3-win {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px 6px 6px;
-  border-radius: 14px;
-  font-weight: 800;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-.lp3-row {
-  background: rgba(255, 72, 44, 0.2);
-}
-.lp3-row > span {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #cfcfc6;
-  color: #1a1a14;
-  font-family: var(--font-display);
-  font-size: 11px;
-}
-.lp3-row em {
-  margin-left: 2px;
-  color: var(--paper);
-  font-family: var(--font-display);
-  font-style: normal;
-}
-.lp3-win {
-  background: var(--yellow);
-  color: var(--ink);
-  font-family: var(--font-display);
-}
-.lp3-win > span {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: var(--yellow);
-}
-.lp3-win .icon {
-  width: 14px;
-  height: 14px;
 }
 
 /* the app */
@@ -2335,119 +2302,7 @@ html:has(.lp) {
   color: var(--paper);
 }
 
-@media (max-width: 899px) {
-  .lp3-by,
-  .lp-hero-copy .lp-fine,
-  .lp-hero-visual {
-    display: none;
-  }
-  .lp-hero {
-    padding-bottom: 20px;
-  }
-  .lp-hero-actions {
-    gap: 16px 24px;
-    margin-bottom: 6px;
-  }
-}
 @media (min-width: 900px) {
-  .lp-hero {
-    justify-content: flex-start;
-    padding: 96px 0 28px;
-  }
-  .lp-hero-title {
-    font-size: clamp(52px, 5.7vw, 86px);
-    margin: 12px 0 14px;
-  }
-  .lp-lede {
-    margin-bottom: 20px;
-  }
-  .lp-hero-actions {
-    margin-bottom: 16px;
-  }
-  .lp-hero-phone .lp-phone {
-    --pw: clamp(210px, 16vw, 236px);
-  }
-  .lp-hero-visual {
-    padding: 0 0 10px;
-  }
-  .lp3-flow {
-    margin-top: clamp(18px, 2.4vw, 34px);
-  }
-  .lp3-flow ol {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 18px;
-  }
-  .lp3-step {
-    grid-template-columns: none;
-    grid-template-rows: 58px auto auto;
-    align-items: stretch;
-    align-content: start;
-    gap: 5px;
-    padding: 14px 16px 16px;
-    border-radius: 22px;
-  }
-  .lp3-step + .lp3-step::before {
-    content: "→";
-    left: -17px;
-    top: 34px;
-    font-size: 18px;
-  }
-  .lp3-vis {
-    grid-row: auto;
-  }
-  .lp3-t {
-    font-size: clamp(15px, 1.25vw, 18px);
-  }
-  .lp3-t i {
-    display: block;
-    margin: 0 0 6px;
-  }
-  .lp3-s {
-    font-size: 13px;
-  }
-  .lp3-sticker {
-    width: 52px;
-    height: 52px;
-    border-radius: 15px;
-  }
-  .lp3-sticker svg {
-    width: 32px;
-    height: 32px;
-  }
-  .lp3-sticker::after {
-    right: -16px;
-    width: 14px;
-    height: 22px;
-    margin-top: -11px;
-  }
-  .lp3-g {
-    height: 40px;
-    font-size: 13px;
-    padding: 0 14px 0 6px;
-  }
-  .lp3-g b {
-    width: 28px;
-    height: 28px;
-    font-size: 15px;
-  }
-  .lp3-set {
-    font-size: 22px;
-    padding: 8px 12px;
-  }
-  .lp3-row,
-  .lp3-win {
-    font-size: 14px;
-    padding: 8px 12px 8px 8px;
-  }
-  .lp3-row > span {
-    width: 26px;
-    height: 26px;
-    font-size: 12px;
-  }
-  .lp3-win > span {
-    width: 30px;
-    height: 30px;
-  }
   .lp2-shots {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2494,11 +2349,6 @@ html:has(.lp) {
   }
   .lp2-gym-box .lp-cta {
     justify-self: end;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp3-step::after {
-    animation: none;
   }
 }
 .lp2-shots:focus-visible {

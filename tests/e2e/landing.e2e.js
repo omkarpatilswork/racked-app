@@ -1,6 +1,7 @@
 // Public landing page (/, /landing and /about) + the routing around it (mocked backend).
-// Landing v2: the 5-step flow on the first screen, five app screens, For brands,
-// One loop + For gyms; the old scroll walkthrough is switched off.
+// Landing v2: five app screens, For brands, One loop + For gyms; the old
+// scroll walkthrough is switched off. Hero v3 (Dec 2026): "Every machine has a
+// leaderboard." + one picture (card, app, TV) with 1 · 2 · 3 notes.
 // Run: see tests/README.md
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -25,7 +26,7 @@ async function open(browser, url, mut = out, opts = {}) {
   await page.goto(BASE + url, { waitUntil: "networkidle" }).catch(() => {});
   return { ctx, page, st, errors };
 }
-const FLOW = ["01Tap or scan", "02Sign in", "03Log your set", "04You\u2019re on the board", "05Compete & win"];
+const NOTES = ["1tap or scanthe card on the machine", "2log your setweight and reps", "3you\u2019re on the TVtop lifters win prizes"];
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--no-sandbox"] });
@@ -36,12 +37,14 @@ const FLOW = ["01Tap or scan", "02Sign in", "03Log your set", "04You\u2019re on 
     await page.waitForSelector('[data-testid="landing"]');
     check("/ shows the landing page to visitors", true);
     const h1 = (await page.locator("h1").textContent()) || "";
-    check("hero says what it is: Tap or scan. Log. Win", /tap or scan\.\s*log\./i.test(h1) && /win/i.test(h1), h1);
+    check("hero says what it is: Every machine has a leaderboard.", h1.replace(/\s+/g, " ").trim() === "Every machine has a leaderboard.", h1);
     check("no app bottom nav on the landing page", (await page.locator(".bottom-nav").count()) === 0);
     check("big CTA in the hero and at the end", (await page.locator('[data-testid="lp-hero-cta"], [data-testid="lp-final-cta"]').count()) === 2 && (await page.locator('[data-testid="lp-mid-cta"]').count()) === 0);
     check("nav: How it works · The app · For brands · For gyms", (await page.locator(".lp-nav-links a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).join(",") === "#how,#the-app,#brands,#gyms");
-    check("one short line under the headline", ((await page.locator(".lp-lede").textContent()) || "").trim() === "The gym app with nothing to download.");
-    check("hero phone shows the real Home screen", await page.locator('.lp-hero-phone img[src="/landing/app/home.webp"]').evaluate((i) => i.complete && i.naturalWidth === 600));
+    check("one sentence under the headline: how it works + prizes", ((await page.locator(".lp-lede").textContent()) || "").replace(/\s+/g, " ").trim() === "Scan the card on the machine, log your set, and your name goes up on the gym TV. Top lifters win prizes every week.");
+    check("hero phone shows the real Log a set screen", await page.locator('.lp-hv-phone img[src="/landing/app/log.webp"]').evaluate((i) => i.complete && i.naturalWidth === 600));
+    check("hero shows the machine card and the gym TV", await page.locator('.lp-hv-card img[src="/landing/hero/card.webp"], .lp-hv-tv img[src="/landing/hero/tv-board.webp"]').evaluateAll((is) => is.length === 2 && is.every((i) => i.complete && i.naturalWidth > 0)));
+    check("How it works (#how) is the hero picture", (await page.locator("#how").getAttribute("data-testid")) === "lp-how");
     check("For brands link next to the main button", (await page.locator('[data-testid="lp-hero-brands"]').getAttribute("href")) === "#brands");
     await page.waitForFunction(() => (document.querySelector('[data-testid="lp-ticker"]')?.textContent || "").includes("lifters"));
     const tick = (await page.locator('[data-testid="lp-ticker"] .sr-only').textContent()) || "";
@@ -117,28 +120,52 @@ const FLOW = ["01Tap or scan", "02Sign in", "03Log your set", "04You\u2019re on 
     await ctx.close();
   }
 
-  // ---- how it works: the 5-step flow, on the first screen (with and without motion)
+  // ---- how it works: one picture (card, app, TV) with 1 · 2 · 3 notes (with and without motion)
   for (const reduce of [false, true]) {
-    for (const [w, h] of [[1440, 900], [390, 844]]) {
+    for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768], [390, 844], [360, 740]]) {
       const tag = `${w}px${reduce ? ", reduced motion" : ""}`;
       const { ctx, page, errors } = await open(browser, "/", out, { width: w, height: h, reduce });
-      await page.waitForSelector('[data-testid="lp-flow"]');
-      await sleep(600);
-      const steps = await page.locator('[data-testid="lp-flow"] .lp3-t').allTextContents();
-      check(`flow: 5 steps, tap/scan → sign in → log → board → win (${tag})`, steps.map((t) => t.trim()).join("|") === FLOW.join("|"), steps.join("|"));
-      const fit = await page.evaluate(() => { const r = document.querySelector('[data-testid="lp-flow"] li:last-child').getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0; });
-      check(`flow: all 5 steps on the first screen (${tag})`, fit);
-      const anims = await page.locator('[data-testid="lp-flow"] li').evaluateAll((ls) => ls.map((l) => getComputedStyle(l, "::after").animationName));
+      await page.waitForSelector('[data-testid="lp-how"]');
+      await sleep(reduce ? 400 : 2400);
+      const notes = await page.locator(".lp-hv-notes li").allTextContents();
+      check(`how: 3 notes, tap or scan → log → on the TV (${tag})`, notes.map((t) => t.replace(/\s+/g, "")).join("|") === NOTES.map((t) => t.replace(/\s+/g, "")).join("|"), notes.join("|"));
+      const geo = await page.evaluate(() => {
+        const r = (el) => el.getBoundingClientRect();
+        const hit = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        const notes = [...document.querySelectorAll(".lp-hv-notes li")].map(r);
+        const tv = r(document.querySelector(".lp-hv-tv"));
+        const cta = r(document.querySelector('[data-testid="lp-hero-cta"]'));
+        const h1 = r(document.querySelector(".lp-hero-title"));
+        const arrows = [...document.querySelectorAll(".lp-hv-arrow")].filter((a) => getComputedStyle(a).display !== "none").length;
+        return {
+          notesOnTv: notes.some((n) => hit(n, tv) > 40),
+          notesTouch: notes.some((a, i) => notes.some((b, k) => k > i && hit(a, b) > 0)),
+          allNotesOnScreen: notes.every((n) => n.bottom <= innerHeight && n.top >= 0),
+          ctaOnScreen: cta.bottom <= innerHeight && h1.top >= 0,
+          sideBySide: r(document.querySelector(".lp-hv")).left > h1.left + 100,
+          arrows,
+        };
+      });
+      check(`how: notes never sit on the TV or each other (${tag})`, !geo.notesOnTv && !geo.notesTouch, JSON.stringify(geo));
+      check(`how: 3 hand-drawn arrows (${tag})`, geo.arrows === 3, String(geo.arrows));
+      check(`first screen: headline + Start button visible (${tag})`, geo.ctaOnScreen);
+      if (w >= 960) {
+        check(`side by side: the picture is next to the words (${tag})`, geo.sideBySide);
+        if (w >= 1280) check(`side by side: all 3 notes on the first screen (${tag})`, geo.allNotesOnScreen);
+      } else {
+        check(`phone: the picture comes after the words (${tag})`, !geo.sideBySide);
+      }
+      const anims = await page.locator(".lp-hv-notes li").evaluateAll((ls) => ls.map((l) => getComputedStyle(l).animationName));
       if (reduce) {
         const anim = await page.locator(".lp-hero-title .l1").evaluate((el) => getComputedStyle(el).animationName);
         check(`reduced motion: hero headline isn't animated (${tag})`, anim === "none", anim);
-        const firstOn = await page.locator('[data-testid="lp-flow"] li').first().evaluate((l) => getComputedStyle(l, "::after").opacity);
-        check(`reduced motion: no moving glow, step 1 lit (${tag})`, anims.every((a) => a === "none") && firstOn === "1", anims.join(",") + " " + firstOn);
+        check(`reduced motion: notes shown straight away (${tag})`, anims.every((a) => a === "none"), anims.join(","));
       } else {
-        check(`flow: the glow walks through the steps (${tag})`, anims.every((a) => a === "lp3Glow"), anims.join(","));
+        check(`notes write themselves in (${tag})`, anims.every((a) => a === "lpHvWrite"), anims.join(","));
       }
+      check(`old 5-step flow, bolt and PB tag are gone (${tag})`, (await page.locator('[data-testid="lp-flow"], .lp-strike, .lp-hero-tag').count()) === 0);
       check(`old scroll walkthrough + "Built to keep you coming back" are off (${tag})`, (await page.locator(".lp-story, .lp-features").count()) === 0);
-      check(`no page errors (flow, ${tag})`, errors.length === 0, errors.join(" | "));
+      check(`no page errors (hero, ${tag})`, errors.length === 0, errors.join(" | "));
       await ctx.close();
     }
   }
@@ -220,10 +247,10 @@ const FLOW = ["01Tap or scan", "02Sign in", "03Log your set", "04You\u2019re on 
     const res = await page.evaluate(() => {
       const W = window.innerWidth;
       const over = document.documentElement.scrollWidth - W;
-      const clipped = [...document.querySelectorAll(".lp-line, .lp-hero-title > span, .lp-club-head, .lp-final-title, .lp3-t, .lp2-fcopy h3, .lp2-node h3")]
+      const clipped = [...document.querySelectorAll(".lp-line, .lp-hero-title > span, .lp-club-head, .lp-final-title, .lp2-fcopy h3, .lp2-node h3")]
         .filter((el) => el.scrollWidth > el.clientWidth + 2)
         .map((el) => el.textContent.trim().slice(0, 24));
-      const off = [...document.querySelectorAll(".lp-hero-title > span, .lp-hero-actions, .lp-nav > *")]
+      const off = [...document.querySelectorAll(".lp-hero-title > span, .lp-hero-actions, .lp-hero-copy p, .lp-hv-notes li, .lp-nav > *")]
         .filter((el) => el.getBoundingClientRect().right > W + 1)
         .map((el) => el.className || el.tagName);
       const navOverlap = (() => {
