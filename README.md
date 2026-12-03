@@ -28,7 +28,7 @@
 
 Gym progress lives in people's heads, or in a notes app nobody opens twice. **Racked** puts a small NFC sticker on each machine. Tap it and you see your history and best lift on that machine, log the set in seconds, and see where you rank against everyone else in the gym.
 
-It's also an experiment for **[EZZ BILL](https://github.com/omkarpatilswork/ez-bill1)**. EZZ BILL's restaurant flow depends on people being willing to tap an NFC tag to get something. Racked tests that habit cheaply, with real people, before EZZ BILL bets on it. It runs at **[Bijlee](https://bijlee.run)**, a Pune community for runners, founders and builders.
+It's also an experiment for **[EZZ BILL](https://github.com/omkarpatilswork/ezz-bill)**. EZZ BILL's restaurant flow depends on people being willing to tap an NFC tag to get something. Racked tests that habit cheaply, with real people, before EZZ BILL bets on it. It runs at **[Bijlee](https://bijlee.run)**, a Pune community for runners, founders and builders.
 
 ## 02 · The product
 
@@ -50,10 +50,12 @@ It's also an experiment for **[EZZ BILL](https://github.com/omkarpatilswork/ez-b
 | **Home** | Kept simple: your streak and sets this week, one big **Log a set** button (tap or scan the sticker; "Log next set" right after you do), a "Share a PR, photo or note" bar, and the gym's own feed: PRs, workouts, pump checks, members' posts, photos and transformations, gym notices, partner offers and last week's winners. Kudos (double-tap), comments, reporting and staff review. A **+** in the bottom bar posts text, photos, a transformation or a pump check, and lists all 10 machines. Archived extras (feed tabs, prize and challenge cards, level) are one switch away in `lib/features.ts` |
 | **Progress photos** | Optional before-and-after photos, with kudos and reporting for moderation |
 | **Gym TV mode** | `/tv` turns the gym's TV into a live screen that teaches and recruits: a scan-to-join QR, how it works in three steps, each machine's top 3 ("beat this?"), today's kg moved, this week's prize, live challenges, partner ads with a QR to their shop, and last week's winners. Staff choose how often and how long each slide shows. First names only |
+| **Machine cards** | Every machine has a 2.9 in card with a QR code and an NFC tag behind it. Both open a short link, `racked.site/t/<code>`; the codes live only in the database, every scan is counted, and a scan unlocks logging on that machine for a short window |
 | **Join page** | `/join` is where the TV's QR lands: today's live numbers, a lift to beat, one-tap Google sign-in |
 | **House lifts** | Staff can put a real lift on a machine's board for someone not on the app yet; short boards also fill up with the machine's best-ever lifts, clearly marked. Never fake names |
 | **Machine guides** | A form guide with animation for each machine, and a way to report problems with the machine |
 | **Share to Stories** | Instagram Story / WhatsApp Status images for a PB, a session, a rank, a streak, a badge, a win or your week. Every machine has its own design, and you can put the stats over your own gym photo |
+| **Go-live basics** | One-time agreement to the Terms, Privacy policy and Prize rules with an 18+ check, a "Show me on the gym TV" switch, and a download of your own data |
 | **Admin tools** | A staff dashboard for machines, tap analytics, fair-play review and reports (posts, comments and photos members flagged), plus R&R Controls: a CMS for prizes (with photos), weekly challenges, partner brands, gym notices and offers on the feed, the XP shop, the TV and the gym's branding |
 
 ## 03 · How it works
@@ -85,11 +87,16 @@ It's also an experiment for **[EZZ BILL](https://github.com/omkarpatilswork/ez-b
 
 ## 04 · Built in public
 
-Racked began as a Claude Artifact prototype and became this deployable app in **September and October 2026**. Every feature shipped as a numbered database migration (the timeline below shows the first eight; **0009** added onboarding, account settings and deletion, and tighter photo privacy, **0010** added the staff console's fair-play tools, **0011** added Rewards, **0012** added the R&R Controls CMS and weekly challenges, **0013** rebuilt the gym TV and added house lifts, and **0014** turned Home into a social feed with posts, comments, notices and offers, and **0015** ranked everything by strength for your size with Men's and Women's boards, and **0016** gave the simpler Ranks page its score / kg moved / heaviest boards, in November 2026. Removable sample data lives in `supabase/demo/`):
+Racked began as a Claude Artifact prototype, became a deployable app in **September–October 2026**, was redesigned in **November**, and went live for members in **December 2026**. Every feature shipped as a numbered database migration:
 
-<div align="center">
-<img src="docs/assets/timeline.svg" alt="Eight migrations: core schema, leaderboards, admin tools, tap source, gym TV, home feed, photos, Instagram handles" width="100%"/>
-</div>
+| Migrations | What shipped |
+|---|---|
+| `0001`–`0008` | Core schema, leaderboards, admin tools, NFC vs QR tap tracking, gym TV, home feed and kudos, progress photos, Instagram handles |
+| `0009`–`0010` | Onboarding, account settings and deletion, tighter photo privacy; the staff console's fair-play tools and machine weight limits |
+| `0011`–`0012` | Rewards (weekly prizes, partner brands) and R&R Controls, a staff CMS for prizes, challenges, notices and the TV |
+| `0013`–`0014` | Gym TV, take 2, with house lifts; Home becomes the gym's social feed with posts, comments, notices and offers |
+| `0015`–`0016` | Strength for your size: score = kg ÷ body weight × 100, Men's and Women's boards, and the simpler Ranks page |
+| `0017`–`0019` | Safer admin writes, machine cards with private codes and scan counts, and the go-live agreement |
 
 The notes written for each update are kept in [`docs/updates/`](docs/updates).
 
@@ -97,9 +104,9 @@ The notes written for each update are kept in [`docs/updates/`](docs/updates).
 
 |  |  |
 |---|---|
-| **Status** | Live at [www.racked.site](https://www.racked.site) (old links on racked-app-liard.vercel.app redirect there), used at Bijlee. |
+| **Status** | Live at [www.racked.site](https://www.racked.site) since December 2026, at Club 360, Pune, for the Bijlee community. Old racked-app-liard.vercel.app links redirect there. |
 | **Coverage** | 10 machines, defined in [`lib/machines.ts`](lib/machines.ts) |
-| **Database** | 12 migrations in [`supabase/migrations/`](supabase/migrations) |
+| **Database** | 19 migrations in [`supabase/migrations/`](supabase/migrations), replayed on an in-memory Postgres by the tests in [`tests/sql/`](tests/sql) |
 | **Fair play** | Impossible weights are refused by the database; suspicious jumps go to a staff review queue. Staff can remove any set or reset a member or machine; members get a note explaining why. |
 | **Tests** | Database tests (in-memory Postgres) and browser tests with a mocked backend in [`tests/`](tests) — see [tests/README.md](tests/README.md). |
 | **App** | Installable (Add to Home Screen), dark-first with a light mode, works with a slow or dropped connection. |
@@ -148,10 +155,14 @@ racked-app/
 │   ├── tv/                  full-screen gym TV slideshow (join, how-to, boards, prize, ads)
 │   ├── go/[id]/             counts a partner-ad QR scan, then opens the brand's site
 │   ├── join/                where the TV's QR code lands
+│   ├── t/[code]/            a machine card's short link (QR or NFC)
+│   ├── rewards/             Win · Partners
+│   ├── rnr/                 R&R Controls, the staff CMS
+│   ├── terms/ privacy/ prize-rules/   the legal pages members agree to
 │   └── admin/               staff console (review queue, members, machine limits, feedback, activity) and photo moderation
 ├── components/              feed cards, share sheet, photo upload, landing/ (landing page), tv/, admin/, …
 ├── lib/                     machines, gamification, streaks, share cards
-├── supabase/migrations/     0001–0010
+├── supabase/migrations/     0001–0019
 ├── tests/                   database + browser tests (not run on deploy)
 ├── public/                  app icons, service worker, offline page
 ├── scripts/seed.ts          demo data
