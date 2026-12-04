@@ -558,9 +558,10 @@ function BoardSlideBw({ board, period }: { board: TvBoard; period: Period }) {
         <div className="tv-bwcol-head">{label}</div>
         <ol className="tv-mrows">
           {rows.map((e, i) => (
-            <li key={`${e.name}-${i}`} className={`tv-mrow${e.bestEver ? " ever" : ` r${Math.min(e.rank, 3)}`}`} style={{ ["--d" as string]: `${0.12 + i * 0.12}s` }}>
+            <li key={`${e.name}-${i}`} className={`tv-mrow${e.bestEver ? " ever" : ` r${Math.min(e.rank, 3)}`}${e.coach ? " coach" : ""}`} style={{ ["--d" as string]: `${0.12 + i * 0.12}s` }}>
               <span className="rk">{e.bestEver ? <Icon name="star" /> : e.rank}</span>
-              <span className="nm">
+              <span className={`nm${e.coach ? " co" : ""}`}>
+                {e.coach && <TvCoach />}
                 {e.name}
                 {e.bestEver && <small className="tag">Best ever</small>}
               </span>
@@ -593,7 +594,7 @@ function BoardSlideBw({ board, period }: { board: TvBoard; period: Period }) {
         <div className="tv2-beat" data-testid="tv-beat">
           {lead.length && lead[0].ratio != null ? (
             <>
-              Beat <b>{lead[0].name}&apos;s {Math.round(lead[0].ratio * 100)}</b>
+              Beat <b>{lead[0].coach ? "Coach " : ""}{lead[0].name}&apos;s {Math.round(lead[0].ratio * 100)}</b>
             </>
           ) : (
             <>
@@ -634,7 +635,7 @@ function BoardSlide({ board, period }: { board: TvBoard; period: Period }) {
         <h2 className="tv-machine-name">{board.title}</h2>
         {target && (
           <div className="tv-beat" data-testid="tv-beat">
-            <small>{leader ? `Beat ${leader.name}?` : `Nobody yet ${word}. Beat the best ever?`}</small>
+            <small>{leader ? `Beat ${leader.coach ? "Coach " : ""}${leader.name}?` : `Nobody yet ${word}. Beat the best ever?`}</small>
             <b>
               {fmtKg(target.weight)} {unit} × {target.reps}
             </b>
@@ -644,9 +645,10 @@ function BoardSlide({ board, period }: { board: TvBoard; period: Period }) {
       </div>
       <ol className="tv-mrows">
         {rows.map((e, i) => (
-          <li key={`${e.name}-${i}`} className={`tv-mrow${e.bestEver ? " ever" : ` r${Math.min(e.rank, 3)}`}`} style={{ ["--d" as string]: `${0.12 + i * 0.12}s` }}>
+          <li key={`${e.name}-${i}`} className={`tv-mrow${e.bestEver ? " ever" : ` r${Math.min(e.rank, 3)}`}${e.coach ? " coach" : ""}`} style={{ ["--d" as string]: `${0.12 + i * 0.12}s` }}>
             <span className="rk">{e.bestEver ? <Icon name="star" /> : e.rank}</span>
-            <span className="nm">
+            <span className={`nm${e.coach ? " co" : ""}`}>
+              {e.coach && <TvCoach />}
               {e.name}
               {e.bestEver && <small className="tag">Best ever</small>}
             </span>
@@ -1065,5 +1067,15 @@ export default function TvPage() {
     >
       <TvScreen />
     </Suspense>
+  );
+}
+
+// 0020: the gold COACH badge on the TV (not tappable here)
+function TvCoach() {
+  return (
+    <small className="tv-coach">
+      <Icon name="bolt" />
+      COACH
+    </small>
   );
 }

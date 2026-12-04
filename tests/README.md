@@ -23,6 +23,7 @@ node tests/sql/0016_ranks_board.test.mjs    # Ranks v2: score / kg moved / heavi
 node tests/sql/0017_safe_where.test.mjs     # no UPDATE / DELETE without WHERE (Supabase pg-safeupdate)
 node tests/sql/0018_tap_passes.test.mjs     # machine cards: private codes, scan counts, 60-min passes, RK006
 node tests/sql/0019_go_live.test.mjs        # go-live: agreement, TV switch on every board, my data, 30-min window
+node tests/sql/0020_gym_page.test.mjs       # the gym page, coach profiles, COACH badge, prizes for members only
 node tests/sql/demo_data.test.mjs           # supabase/demo seed + remove
 ```
 
@@ -52,6 +53,7 @@ node tests/e2e/staff.e2e.js    # staff console incl. house lifts
 node tests/e2e/tv.e2e.js      # gym TV, /go and /join (takes ~5 min)
 node tests/e2e/tap.e2e.js     # machine cards: /t/<code>, pass after sign-in, RK006 (24 checks)
 node tests/e2e/golive.e2e.js  # go-live: agree on sign-up, legal pages, Settings, 30-min window (44 checks)
+node tests/e2e/gym.e2e.js     # gym page + coach profiles, COACH badge on every board, R&R Gym & page (92 checks)
 node tests/e2e/rewards.e2e.js  # Rewards (Win · Partners; archived Shop/XP switched on), Ranks, Home feed reward cards, Profile, R&R Controls (incl. TV)
 node tests/e2e/share.e2e.js    # story images + share studio
 node tests/e2e/landing.e2e.js # landing page + / -> /home routing (takes ~4 min)

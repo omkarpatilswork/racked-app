@@ -7,6 +7,7 @@ import Sheet from "@/components/Sheet";
 import { LoadError, SkeletonList, needsMigration } from "@/components/admin/shared";
 import PhotoField from "@/components/rnr/PhotoField";
 import FeedAdmin from "@/components/rnr/FeedAdmin";
+import GymPageAdmin, { GYM_TABS, type GymTab } from "@/components/rnr/GymPageAdmin";
 import GymMark from "@/components/GymMark";
 import { gymFromRow, setGymCache } from "@/lib/gym";
 import { adminMemberSearch, friendlyDbError, type StaffMember } from "@/lib/data";
@@ -2209,7 +2210,24 @@ function Stepper({
 }
 
 // ---- gym & page ------------------------------------------------------------------
+// Gym & page: the gym's name / logos (Gym), then the gym's own page (0020).
 function GymSection({ supabase, settings, reload }: { supabase: Client; settings: RrSettings; reload: () => void }) {
+  const [tab, setTab] = useState<"gym" | GymTab>("gym");
+  return (
+    <>
+      <div className="ed-tabs" role="toolbar" aria-label="Gym and page" data-testid="gym-tabs">
+        {[{ key: "gym" as const, label: "Gym" }, ...GYM_TABS].map((t) => (
+          <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => setTab(t.key)} data-testid={`gym-tab-${t.key}`}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === "gym" ? <GymBasics supabase={supabase} settings={settings} reload={reload} /> : <GymPageAdmin key={tab} supabase={supabase} tab={tab} />}
+    </>
+  );
+}
+
+function GymBasics({ supabase, settings, reload }: { supabase: Client; settings: RrSettings; reload: () => void }) {
   const [f, setF] = useState({
     gym_name: settings.gym_name || "",
     gym_location: settings.gym_location || "",
@@ -2225,7 +2243,7 @@ function GymSection({ supabase, settings, reload }: { supabase: Client; settings
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
-  const preview = gymFromRow(f);
+  const preview = gymFromRow({ ...f, show_gym_page: !!settings.show_gym_page });
 
   async function save() {
     if (!f.gym_name.trim()) return setErr("The gym needs a name");
@@ -2233,7 +2251,7 @@ function GymSection({ supabase, settings, reload }: { supabase: Client; settings
     setErr(null);
     try {
       await adminSaveRrSettings(supabase, f);
-      setGymCache(gymFromRow(f));
+      setGymCache(gymFromRow({ ...f, show_gym_page: !!settings.show_gym_page }));
       toast("Saved. It shows across the app and on share cards.");
       reload();
     } catch (e) {

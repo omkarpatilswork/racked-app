@@ -261,6 +261,7 @@ function MachinePageInner({ params }: { params: { id: string } }) {
                 avatarUrl={u.avatar_url}
                 best={u.ratio != null ? `Score ${fmtScore(u.ratio)} · ${u.pb_reps} reps` : `${u.pb_weight}${machine.unit}×${u.pb_reps}`}
                 isMe={!!u.uid && session?.user.id === u.uid}
+                coach={u.coach}
               />
             ))
           ) : (

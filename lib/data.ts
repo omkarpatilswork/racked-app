@@ -95,6 +95,7 @@ export type MachineBoardRow = {
   house: boolean;
   ratio: number | null; // ×BW (0015); null = an older kg board
   is_me?: boolean;
+  coach?: string | null; // 0020: the coach's profile link (slug), or null
 };
 
 export function isMissingFunction(err: unknown) {
@@ -328,7 +329,7 @@ export function overallFromStats(stats: Record<string, MachineStatsRow>) {
 // filling a spare place on a short board (0013).
 // ratio: ×BW (0015 boards; then weight is 0 and not shown). On the older kg
 // boards ratio is null.
-export type TvEntry = { rank: number; name: string; weight: number; reps: number; sets: number; bestEver: boolean; ratio: number | null };
+export type TvEntry = { rank: number; name: string; weight: number; reps: number; sets: number; bestEver: boolean; ratio: number | null; coach?: boolean };
 
 export type TvBoard = {
   key: string; // machineId__mode
@@ -374,7 +375,7 @@ export async function fetchTvData(supabase: Client, period: Period, limit = 5, f
   ]);
   if (activityRes.error) throw activityRes.error;
   if (!strengthRes.error) {
-    type SRow = { machine_id: string; mode: string; division: "men" | "women"; rank: number; name: string; reps: number; ratio: number; sets: number; best_ever: boolean };
+    type SRow = { machine_id: string; mode: string; division: "men" | "women"; rank: number; name: string; reps: number; ratio: number; sets: number; best_ever: boolean; coach?: string | null };
     const rows = ((strengthRes.data as SRow[]) || []).map((r) => ({ ...r, pb_weight: 0, pb_reps: r.reps })) as unknown as BoardRow[];
     return buildTvData(rows, activityRes.data || [], true);
   }
@@ -391,7 +392,7 @@ export async function fetchTvData(supabase: Client, period: Period, limit = 5, f
   return buildTvData(boardRows || [], activityRes.data || []);
 }
 
-type BoardRow = Database["public"]["Functions"]["tv_boards"]["Returns"][number] & { best_ever?: boolean; division?: "men" | "women"; ratio?: number };
+type BoardRow = Database["public"]["Functions"]["tv_boards"]["Returns"][number] & { best_ever?: boolean; division?: "men" | "women"; ratio?: number; coach?: string | null };
 type ActivityRow = Database["public"]["Functions"]["tv_activity"]["Returns"][number];
 
 // Pure (no network) so it can be unit-tested: turns the two RPC payloads into
@@ -409,6 +410,7 @@ export function buildTvData(boardRows: BoardRow[], activityRows: ActivityRow[], 
       sets: Number(r.sets),
       bestEver: !!r.best_ever,
       ratio: r.ratio == null ? null : Number(r.ratio),
+      coach: !!r.coach,
     };
     const list = byKey.get(key) || [];
     list.push(entry);

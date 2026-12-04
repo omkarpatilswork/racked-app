@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Icon from "@/components/Icon";
 import Avatar from "@/components/Avatar";
+import CoachTag from "@/components/CoachTag";
 import IgHandle from "@/components/IgHandle";
 import MachinePlate from "@/components/feed/MachinePlate";
 import { MACHINE_MAP } from "@/lib/machines";
@@ -73,6 +74,7 @@ function Head({
   sub,
   ring,
   right,
+  coach,
 }: {
   name: string;
   avatarName?: string | null;
@@ -81,13 +83,15 @@ function Head({
   sub: ReactNode;
   ring?: boolean;
   right?: ReactNode;
+  coach?: string | null; // 0020: gold COACH badge + ring
 }) {
   return (
-    <header className="fx-head">
+    <header className={`fx-head${coach ? " coach" : ""}`}>
       <Avatar name={avatarName || name} url={avatar} size={40} className={ring ? "fx-ring" : ""} />
       <div className="fx-who">
         <div className="fx-name">
           <b>{name}</b>
+          <CoachTag slug={coach} name={avatarName || name} />
           <IgHandle handle={ig} />
         </div>
         <div className="fx-sub">{sub}</div>
@@ -382,6 +386,7 @@ export function WallCard({ item, h }: { item: WallItem; h: Handlers }) {
         avatarName={item.display_name}
         avatar={item.avatar_url}
         ig={item.instagram_handle}
+        coach={item.coach}
         sub={
           <>
             {what} · {timeAgo(item.created_at, h.now)}

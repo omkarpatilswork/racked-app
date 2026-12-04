@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import Icon from "@/components/Icon";
 import { useGym, type Gym } from "@/lib/gym";
 
 // The gym's logo (from R&R Controls) or, until one is uploaded, its name set
@@ -7,18 +9,22 @@ import { useGym, type Gym } from "@/lib/gym";
 //   variant "chip":   small pill   [logo] Club 360 · Baner
 //   variant "lockup": big header   [logo]  CLUB 360 / location
 //   variant "logo":   just the logo / name
+// linkToPage: the chip opens the gym's own page (/gym, 0020) once staff have
+// switched it on.
 export default function GymMark({
   variant = "chip",
   onDark,
   label,
   gym: given,
   className,
+  linkToPage,
 }: {
   variant?: "chip" | "lockup" | "logo";
   onDark?: boolean;
   label?: string;
   gym?: Gym;
   className?: string;
+  linkToPage?: boolean;
 }) {
   const live = useGym();
   const gym = given || live;
@@ -60,14 +66,31 @@ export default function GymMark({
       </span>
     );
   }
+  const text = (
+    <span>
+      {label ? `${label} ` : ""}
+      <b>{gym.name}</b>
+      {gym.location ? ` · ${gym.location}` : ""}
+    </span>
+  );
+  if (linkToPage && gym.showPage) {
+    return (
+      <Link
+        href="/gym"
+        className={`gym-mark gym-chip gym-chip-link${onDark ? " on-dark" : ""}${className ? ` ${className}` : ""}`}
+        data-testid="gym-mark"
+        aria-label={`${gym.name}${gym.location ? `, ${gym.location}` : ""}: see the gym`}
+      >
+        {logo}
+        {text}
+        <Icon name="chev" className="icon chev-i" />
+      </Link>
+    );
+  }
   return (
     <span className={`gym-mark gym-chip${onDark ? " on-dark" : ""}${className ? ` ${className}` : ""}`} data-testid="gym-mark">
       {logo}
-      <span>
-        {label ? `${label} ` : ""}
-        <b>{gym.name}</b>
-        {gym.location ? ` · ${gym.location}` : ""}
-      </span>
+      {text}
     </span>
   );
 }

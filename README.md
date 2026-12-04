@@ -97,6 +97,7 @@ Racked began as a Claude Artifact prototype, became a deployable app in **Septem
 | `0013`–`0014` | Gym TV, take 2, with house lifts; Home becomes the gym's social feed with posts, comments, notices and offers |
 | `0015`–`0016` | Strength for your size: score = kg ÷ body weight × 100, Men's and Women's boards, and the simpler Ranks page |
 | `0017`–`0019` | Safer admin writes, machine cards with private codes and scan counts, and the go-live agreement |
+| `0020` | The gym's own page (photos, plans and prices, amenities) and coach profiles, with a gold COACH badge on every board |
 
 The notes written for each update are kept in [`docs/updates/`](docs/updates).
 
@@ -162,7 +163,7 @@ racked-app/
 │   └── admin/               staff console (review queue, members, machine limits, feedback, activity) and photo moderation
 ├── components/              feed cards, share sheet, photo upload, landing/ (landing page), tv/, admin/, …
 ├── lib/                     machines, gamification, streaks, share cards
-├── supabase/migrations/     0001–0019
+├── supabase/migrations/     0001–0020
 ├── tests/                   database + browser tests (not run on deploy)
 ├── public/                  app icons, service worker, offline page
 ├── scripts/seed.ts          demo data

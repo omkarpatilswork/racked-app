@@ -52,6 +52,7 @@ export type WallPost = Social & {
   display_name: string;
   avatar_url: string | null;
   instagram_handle: string | null;
+  coach?: string | null; // 0020: the coach's profile link (slug), or null
   media: Media[];
   kudos_count: number;
   kudos_mine: boolean;

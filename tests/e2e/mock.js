@@ -272,7 +272,7 @@ async function setup(ctx, page, state, base) {
         case "ranks_board": {
           // 0016: one board, ranked by score | moved | heaviest
           if (!state.signedIn) return json(r, { code: "42501", message: "permission denied" }, 401);
-          return json(r, rankRows(state, body));
+          return json(r, rankRows(state, body).map((x) => ({ ...x, coach: (state.coachMarks || {})[x.name] || null })));
         }
         case "season_division_board": return json(r, (state.race[body.p_division] || state.race.all).slice(0, body.p_limit || 10).map((x) => ({ ...x, is_me: state.signedIn && x.is_me })));
         case "challenge_division_board": return json(r, (state.chalRace[body.p_division] || state.chalRace.all).map((x) => ({ ...x, is_me: state.signedIn && x.is_me })));
@@ -446,6 +446,10 @@ async function setup(ctx, page, state, base) {
         }
         case "set_show_on_tv": state.profile.show_on_tv = body.p_on !== false; return json(r, state.profile.show_on_tv);
         case "export_my_data": return json(r, { exported_at: new Date().toISOString(), email: "omi@example.com", profile: state.profile, set_logs: state.setLogs });
+        // 0020 the gym page + coaches: only when a test turns it on with enableGym()
+        case "gym_page": case "gym_coach": case "track_gym_event": case "admin_gym_data": case "admin_save_gym_page": case "admin_save_gym_plan":
+        case "admin_delete_gym_plan": case "admin_save_gym_coach": case "admin_delete_gym_coach": case "admin_sort_gym":
+          return gymRpc(state, name, body, json, r, staffOnly);
         default: return json(r, []);
       }
     }
@@ -610,4 +614,139 @@ function enableStrength(st, opts = {}) {
   return st;
 }
 
-module.exports = { defaultState, setup, UID, day, iso, enableStrength };
+
+// ---- 0020 the gym page + coaches ---------------------------------------------
+function enableGym(st, opts = {}) {
+  st.rewards.settings.show_gym_page = opts.on !== false;
+  st.gym = {
+    settings: {
+      show_gym_page: opts.on !== false,
+      gym_about: "A big strength floor in Kharadi with a cardio deck, free weights up to 50 kg and coaches on the floor from 6 am. Every machine has a Racked card.",
+      gym_hours: { week: ["05:30", "23:00"], sun: ["07:00", "13:00"] },
+      gym_address: "2nd floor, Kharadi, Pune",
+      gym_map_url: null,
+      gym_desk_phone: "919876543210",
+      gym_photos: opts.photos || [],
+      gym_amenities: ["Free weights", "Cardio deck", "Functional zone", "Showers", "Lockers", "Steam room", "Parking", "Supplement bar", "Wi-Fi"],
+      gym_price_note: "Prices incl. GST",
+      gym_free_trial: true,
+      gym_prices_updated_at: iso(60 * 24 * 2),
+    },
+    plans: [
+      { id: 1, name: "Day pass", length: "1 day, all floors", price: 300, mrp: null, includes: [], best: false, active: true, sort: 0 },
+      { id: 2, name: "Monthly", length: "1 month", price: 2500, mrp: null, includes: ["All floors", "Locker"], best: false, active: true, sort: 1 },
+      { id: 3, name: "Quarterly", length: "3 months", price: 6500, mrp: 7500, includes: ["All floors", "Locker", "1 free PT session"], best: false, active: true, sort: 2 },
+      { id: 4, name: "Yearly", length: "12 months", price: 18000, mrp: null, includes: ["All floors", "Locker + steam", "4 free PT sessions", "Freeze 1 month"], best: true, active: true, sort: 3 },
+      { id: 5, name: "Couple yearly", length: "12 months", price: 32000, mrp: null, includes: [], best: false, active: false, sort: 4 },
+    ],
+    coaches: [
+      { id: 1, slug: "vikram-joshi", name: "Vikram Joshi", role: "head", years: 9, cert: "ACE", specialties: ["Strength", "Powerlifting", "Beginners", "Form checks"],
+        bio: "Strong basics first, then we chase numbers. Beginners welcome: I'll teach you every machine on this floor.", photos: [],
+        rates: [{ label: "1 session · 60 min", price: 800 }, { label: "12 sessions · 1 month", price: 8000 }, { label: "36 sessions · 3 months", price: 21000 }],
+        timings: "Mon–Sat, 6–11 am and 5–9 pm", instagram: "vikram.lifts", uid: "u9", house_name: "Vikram", active: true, sort: 0,
+        member: { id: "u9", name: "Vikram Joshi", avatar_url: null }, house_lifts: 3, views_7d: 42, trials_7d: 6 },
+      { id: 2, slug: "sneha-kulkarni", name: "Sneha Kulkarni", role: "pt", years: 5, cert: "K11", specialties: ["Beginners", "Mobility"], bio: "Form first.", photos: [],
+        rates: [{ label: "1 session · 60 min", price: 700 }], timings: null, instagram: null, uid: null, house_name: null, active: true, sort: 1,
+        member: null, house_lifts: 0, views_7d: 27, trials_7d: 4 },
+      { id: 3, slug: "rohan-s", name: "Rohan S", role: "house", years: null, cert: null, specialties: [], bio: null, photos: [], rates: [], timings: null, instagram: null,
+        uid: null, house_name: null, active: false, sort: 2, member: null, house_lifts: 0, views_7d: 0, trials_7d: 0 },
+    ],
+    lifts: { "vikram-joshi": [
+      { machine_id: "leg-press-08", mode: "", ratio: 2.59, reps: 6, all_rank: 1, week_rank: 1 },
+      { machine_id: "lat-pulldown-01", mode: "", ratio: 0.91, reps: 8, all_rank: 1, week_rank: 2 },
+      { machine_id: "chest-press-02", mode: "", ratio: 0.95, reps: 5, all_rank: 2, week_rank: null },
+    ] },
+    house_names: ["Meera", "Vikram"],
+    page: { views_7d: 118, desk_7d: 9 },
+    events: [],
+  };
+  st.coachMarks = { Vikram: "vikram-joshi" };
+  if (st.bwBoards) {
+    st.bwBoards.forEach((x) => { if (x.machine_id === "lat-pulldown-01" && x.division === "men") x.rank += 1; });
+    st.bwBoards.unshift({ machine_id: "lat-pulldown-01", mode: "", division: "men", rank: 1, name: "Vikram", reps: 8, ratio: 0.91, sets: 1, best_ever: false, coach: "vikram-joshi" });
+  }
+  if (st.bwBoard) {
+    st.bwBoard.forEach((x) => { if (x.division === "men") x.rank += 1; });
+    st.bwBoard.unshift({ machine_id: "lat-pulldown-01", mode: "", division: "men", uid: null, display_name: "Vikram", avatar_url: null, weight: null, reps: 8, ratio: 0.91, xp: 0, level: 1, sets: 1, rank: 1, best_ever: false, house: true, is_me: false, coach: "vikram-joshi" });
+  }
+  st.wallPosts.unshift({ id: 310, kind: "text", body: "Free form checks on the leg press tonight, 6 to 8. Just ask.", machine_id: "leg-press-08", mode: "", weeks_apart: null, created_at: iso(3), edited: false, is_mine: false, hidden: false, display_name: "Vikram Joshi", avatar_url: null, instagram_handle: null, coach: "vikram-joshi", media: [], kudos_count: 4, kudos_mine: false, kudos_names: ["Rahul"], comment_count: 0 });
+  return st;
+}
+
+function gymRpc(state, name, body, json, r, staffOnly) {
+  const g = state.gym;
+  if (!g) return json(r, { code: "PGRST202", message: "Could not find the function" }, 404);
+  const staff = !!state.profile.is_staff;
+  const S = g.settings;
+  const card = (c) => ({ slug: c.slug, name: c.name, role: c.role, years: c.years, photo: c.photos[0] || null, specialties: c.specialties, from_price: c.rates.length ? Math.min(...c.rates.map((x) => x.price)) : null });
+  const sortBy = (a, b) => a.sort - b.sort || a.id - b.id;
+  switch (name) {
+    case "gym_page": {
+      const R = state.rewards.settings;
+      if (!S.show_gym_page && !staff) return json(r, { on: false, name: R.gym_name, location: R.gym_location });
+      return json(r, { on: S.show_gym_page, preview: !S.show_gym_page, name: R.gym_name || "Club 360", location: R.gym_location, logo: R.gym_logo_url || null, logo_dark: R.gym_logo_dark_url || null,
+        instagram: R.gym_instagram_url || null, website: R.gym_website_url || null, about: S.gym_about, hours: S.gym_hours, address: S.gym_address, map_url: S.gym_map_url, desk: S.gym_desk_phone,
+        photos: S.gym_photos, amenities: S.gym_amenities, price_note: S.gym_price_note, prices_updated_at: S.gym_prices_updated_at, free_trial: S.gym_free_trial, today: 38,
+        plans: g.plans.filter((p) => p.active).sort(sortBy).map(({ active, sort, ...p }) => p), coaches: g.coaches.filter((c) => c.active).sort(sortBy).map(card) });
+    }
+    case "gym_coach": {
+      const R = state.rewards.settings;
+      if (!S.show_gym_page && !staff) return json(r, { on: false });
+      const c = g.coaches.find((x) => x.slug === String(body.p_slug || "").toLowerCase() && (x.active || staff));
+      if (!c) return json(r, { on: S.show_gym_page, coach: null });
+      const { uid, house_name, member, house_lifts, views_7d, trials_7d, active, sort, id, ...pub } = c;
+      return json(r, { on: S.show_gym_page, preview: !S.show_gym_page || !c.active, gym: { name: R.gym_name || "Club 360", location: R.gym_location, desk: S.gym_desk_phone, prices_updated_at: S.gym_prices_updated_at, free_trial: S.gym_free_trial },
+        coach: { ...pub, division: "men" }, lifts: g.lifts[c.slug] || [] });
+    }
+    case "track_gym_event": if (!staff) g.events.push([body.p_kind, body.p_slug || null]); return json(r, null);
+    case "admin_gym_data": return staff ? json(r, { settings: S, plans: [...g.plans].sort(sortBy), coaches: [...g.coaches].sort(sortBy), house_names: g.house_names, page: g.page }) : staffOnly();
+    case "admin_save_gym_page": {
+      if (!staff) return staffOnly();
+      const p = body.p || {};
+      if (p.gym_desk_phone != null && p.gym_desk_phone !== "") {
+        let d = String(p.gym_desk_phone).replace(/\D/g, "");
+        if (d.length === 10) d = "91" + d;
+        if (d.length < 11 || d.length > 15) return json(r, { code: "22023", message: "That WhatsApp number doesn't look right: 10 digits, or with the country code" }, 400);
+        p.gym_desk_phone = d;
+      }
+      Object.assign(S, p);
+      if ("show_gym_page" in p) state.rewards.settings.show_gym_page = !!p.show_gym_page;
+      return json(r, null);
+    }
+    case "admin_save_gym_plan": {
+      if (!staff) return staffOnly();
+      const p = body.p;
+      if (!String(p.name || "").trim()) return json(r, { code: "22023", message: "Give the plan a name" }, 400);
+      if (p.best) g.plans.forEach((x) => (x.best = false));
+      if (p.id) { const x = g.plans.find((y) => y.id === p.id); Object.assign(x, { ...p, id: x.id }); S.gym_prices_updated_at = new Date().toISOString(); return json(r, x.id); }
+      const id = 10 + g.plans.length;
+      g.plans.push({ ...p, id, sort: g.plans.length, includes: p.includes || [], mrp: p.mrp ?? null, best: !!p.best, active: p.active !== false });
+      S.gym_prices_updated_at = new Date().toISOString();
+      return json(r, id);
+    }
+    case "admin_delete_gym_plan": if (!staff) return staffOnly(); g.plans = g.plans.filter((x) => x.id !== body.p_id); return json(r, null);
+    case "admin_save_gym_coach": {
+      if (!staff) return staffOnly();
+      const p = body.p;
+      if (!String(p.name || "").trim()) return json(r, { code: "22023", message: "Add the coach's name" }, 400);
+      const member = p.uid ? (state.members.find((m) => m.id === p.uid) || { id: p.uid, display_name: "Member" }) : null;
+      const extra = { member: member ? { id: member.id, name: member.display_name, avatar_url: member.avatar_url || null } : null };
+      if (p.id) { const x = g.coaches.find((y) => y.id === p.id); Object.assign(x, { ...p, id: x.id, slug: x.slug }, extra); return json(r, x.id); }
+      const id = 10 + g.coaches.length;
+      let slug = String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "coach";
+      if (g.coaches.some((c) => c.slug === slug)) slug += "-2";
+      g.coaches.push({ house_lifts: 0, views_7d: 0, trials_7d: 0, ...p, ...extra, id, slug, sort: g.coaches.length });
+      return json(r, id);
+    }
+    case "admin_delete_gym_coach": if (!staff) return staffOnly(); g.coaches = g.coaches.filter((x) => x.id !== body.p_id); return json(r, null);
+    case "admin_sort_gym": {
+      if (!staff) return staffOnly();
+      const list = body.p_kind === "plans" ? g.plans : g.coaches;
+      (body.p_ids || []).forEach((id, i) => { const x = list.find((y) => y.id === id); if (x) x.sort = i + 1; });
+      return json(r, null);
+    }
+  }
+  return json(r, []);
+}
+
+module.exports = { defaultState, setup, UID, day, iso, enableStrength, enableGym };

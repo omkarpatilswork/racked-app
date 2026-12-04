@@ -28,6 +28,7 @@ export type RankRow = {
   sets: number | null;
   is_me: boolean;
   house: boolean;
+  coach?: string | null; // 0020: the coach's profile link (slug), or null
 };
 
 export const METRICS: { key: RankMetric; label: string; short: string }[] = [
@@ -120,10 +121,10 @@ export async function fetchRanks(
   if (o.machine && (o.metric === "score" || o.metric === "heaviest")) {
     const rows = (await fetchMachineBoard(supabase, o.machine, o.mode, o.period, 0, o.board)).filter((r) => !r.best_ever);
     if (o.metric === "score" && rows.some((r) => r.ratio != null)) {
-      return rows.map((r) => norm({ rank: r.rank, name: r.display_name, avatar_url: r.avatar_url, value: scoreOf(r.ratio) || 0, reps: r.pb_reps, machine_id: o.machine, mode: o.mode, sets: r.sets, is_me: r.is_me ?? false, house: r.house }));
+      return rows.map((r) => norm({ rank: r.rank, name: r.display_name, avatar_url: r.avatar_url, value: scoreOf(r.ratio) || 0, reps: r.pb_reps, machine_id: o.machine, mode: o.mode, sets: r.sets, is_me: r.is_me ?? false, house: r.house, coach: r.coach }));
     }
     if (o.metric === "heaviest" && rows.every((r) => r.ratio == null)) {
-      return rows.map((r) => norm({ rank: r.rank, name: r.display_name, avatar_url: r.avatar_url, value: r.pb_weight, reps: r.pb_reps, machine_id: o.machine, mode: o.mode, sets: r.sets, is_me: r.is_me ?? false, house: r.house }));
+      return rows.map((r) => norm({ rank: r.rank, name: r.display_name, avatar_url: r.avatar_url, value: r.pb_weight, reps: r.pb_reps, machine_id: o.machine, mode: o.mode, sets: r.sets, is_me: r.is_me ?? false, house: r.house, coach: r.coach }));
     }
   }
   throw new BoardUnavailable("update");
@@ -145,6 +146,7 @@ function norm(r: RankRow): RankRow {
     sets: r.sets == null ? null : Number(r.sets),
     is_me: !!r.is_me,
     house: !!r.house,
+    coach: r.coach || null,
     name: r.house ? r.name : (r.name || "").split(" ")[0] || r.name,
   };
 }

@@ -13,6 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Topbar from "@/components/Topbar";
 import Icon from "@/components/Icon";
 import Avatar from "@/components/Avatar";
+import CoachTag from "@/components/CoachTag";
 import GymMark from "@/components/GymMark";
 import Sheet from "@/components/Sheet";
 import SignInSheet from "@/components/SignInSheet";
@@ -350,13 +351,16 @@ function LeaderboardInner() {
                       ⋯
                     </div>
                   )}
-                  <div className={`rk-row${r.rank <= 3 ? ` g${r.rank}` : ""}${r.is_me ? " me" : ""}`} data-testid="rk-row">
+                  <div className={`rk-row${r.rank <= 3 ? ` g${r.rank}` : ""}${r.is_me ? " me" : ""}${r.coach ? " coach" : ""}`} data-testid="rk-row">
                     <span className="rk-rank num" aria-label={`Rank ${r.rank}`}>
                       {r.rank}
                     </span>
                     <Avatar name={r.name} url={r.avatar_url} size={36} />
                     <span className="rk-name">
-                      <b>{r.is_me ? "You" : r.name}</b>
+                      <b>
+                        {r.is_me ? "You" : r.name}
+                        <CoachTag slug={r.coach} name={r.name} />
+                      </b>
                       {sub && <small>{sub}</small>}
                     </span>
                     <b className="rk-val num">{fmtValue(show, r.value)}</b>
@@ -367,6 +371,15 @@ function LeaderboardInner() {
           </section>
         )}
 
+        {prizeLine && shown.some((r) => r.coach) && (
+          <p className="rk-coach-note" data-testid="rk-coach-note">
+            <span className="cb-tag" aria-hidden="true">
+              <Icon name="bolt" />
+              COACH
+            </span>
+            Coaches don&rsquo;t win prizes: the best member does.
+          </p>
+        )}
         {prizeLine && (
           <Link href="/rewards" className="rk-prize" data-testid="lb-prize-race">
             <Icon name="gift" /> {strength ? "#1 Men & #1 Women win prizes" : "#1 wins a prize"} · <b>Rewards</b>

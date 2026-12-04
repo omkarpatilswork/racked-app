@@ -67,6 +67,7 @@ export type RrSettings = {
   show_partners: boolean;
   show_shop: boolean;
   tv_slides?: unknown; // 0013: times per loop + seconds, per kind of TV slide
+  show_gym_page?: boolean; // 0020: the gym's own page is switched on
 };
 export type CodeMode = "shared" | "pool" | "desk";
 export type ShopItem = {
@@ -622,10 +623,10 @@ export const adminSaveRrSettings = (s: Client, p: Partial<RrSettings>) => call<n
 
 // Photos for prizes, brands and products: shrunk in the browser, then put in
 // the public "rr-media" bucket (staff only can upload).
-export async function uploadRrPhoto(supabase: Client, file: File, folder: "prizes" | "brands" | "products" | "gym" | "shop" | "feed"): Promise<string> {
+export async function uploadRrPhoto(supabase: Client, file: File, folder: "prizes" | "brands" | "products" | "gym" | "shop" | "feed" | "coaches"): Promise<string> {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error("Use a PNG, JPG or WebP picture");
   const keepPng = file.type === "image/png"; // logos keep their see-through background
-  const blob = await shrinkImage(file, folder === "gym" || folder === "brands" ? 1200 : 1600, keepPng ? "image/png" : "image/jpeg");
+  const blob = await shrinkImage(file, folder === "gym" || folder === "brands" || folder === "coaches" ? 1200 : 1600, keepPng ? "image/png" : "image/jpeg");
   if (blob.size > 5 * 1024 * 1024) throw new Error("That picture is too big (5 MB max)");
   const ext = keepPng ? "png" : "jpg";
   const name = `${folder}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;

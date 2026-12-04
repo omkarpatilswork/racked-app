@@ -14,6 +14,7 @@ export type Gym = {
   logoDark: string | null; // for dark backgrounds
   instagram: string | null;
   website: string | null;
+  showPage: boolean; // 0020: the gym's own page (/gym) is switched on
   loaded: boolean;
 };
 
@@ -24,6 +25,7 @@ export const DEFAULT_GYM: Gym = {
   logoDark: null,
   instagram: null,
   website: null,
+  showPage: false,
   loaded: false,
 };
 
@@ -34,6 +36,7 @@ type Row = {
   gym_logo_dark_url: string | null;
   gym_instagram_url: string | null;
   gym_website_url: string | null;
+  show_gym_page: boolean;
 };
 
 let cache: Gym | null = null;
@@ -49,6 +52,7 @@ export function gymFromRow(r: Partial<Row> | null | undefined): Gym {
     logoDark: r.gym_logo_dark_url || null,
     instagram: r.gym_instagram_url || null,
     website: r.gym_website_url || null,
+    showPage: !!r.show_gym_page,
     loaded: true,
   };
 }

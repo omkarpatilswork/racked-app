@@ -116,7 +116,7 @@ function SignedInHome() {
       <header className="hx-top">
         <div className="hx-hello">
           <h1>{firstName ? `Hey ${firstName}` : "Hey there"}</h1>
-          <GymMark variant="chip" label="at" />
+          <GymMark variant="chip" label="at" linkToPage />
         </div>
         <div className="hx-you" data-testid="you-line">
           <Link href="/leaderboard#progress" className="hx-chip" data-testid="tile-streak" aria-label={`${streaks ? streaks.current : 0} day streak, best ${streaks?.best ?? 0}`}>
