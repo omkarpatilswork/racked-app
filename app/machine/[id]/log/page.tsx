@@ -312,7 +312,7 @@ function LogSetPageInner({ params }: { params: { id: string } }) {
         <div className="topbar-title">Log a set</div>
         <div style={{ width: 42 }} />
       </div>
-      <div className="page stack-lg">
+      <div className="page stack-lg log-page">
         <div>
           <div className="eyebrow">
             Machine {String(machine.number).padStart(2, "0")}
@@ -415,22 +415,23 @@ function LogSetPageInner({ params }: { params: { id: string } }) {
           </section>
         )}
 
-        <div className="sticky-cta">
+        {/* after the first set: Done + Log set N side by side, one row */}
+        <div className={`sticky-cta${sessionSets.length > 0 ? " cta-row" : ""}`}>
+          {sessionSets.length > 0 && (
+            <button type="button" className="btn btn-ghost btn-lg" onClick={finish} data-testid="finish" aria-label="Done with this machine">
+              Done
+            </button>
+          )}
           <button className="btn btn-yellow btn-lg" onClick={handleSubmit} disabled={saving} data-testid="log-submit">
             {saving ? (
               "Saving…"
             ) : (
               <>
-                <Icon name="check" /> {sessionSets.length > 0 ? "Log another" : "Log set"} · {weight}
+                <Icon name="check" /> {sessionSets.length > 0 ? `Log set ${sessionSets.length + 1}` : "Log set"} · {weight}
                 {machine.unit} × {reps}
               </>
             )}
           </button>
-          {sessionSets.length > 0 && (
-            <button type="button" className="btn btn-ghost" style={{ marginTop: 10 }} onClick={finish} data-testid="finish">
-              Done with this machine
-            </button>
-          )}
         </div>
       </div>
       <Sheet open={timeUp} onClose={() => setTimeUp(false)} title={`Time\u2019s up on ${view.label}`} testId="time-up">

@@ -11,6 +11,8 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/database.types";
+import { inAppBrowser } from "@/lib/inApp";
+import { openInBrowserSheet } from "@/components/OpenInBrowser";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -21,7 +23,8 @@ type AuthState = {
   loading: boolean;
   // replace the cached profile after a save, without another round trip
   setProfileData: (p: Profile | null) => void;
-  signInWithGoogle: (next?: string) => Promise<void>;
+  /** false = not started: an app's built-in browser, where Google refuses (the "Open in Chrome" sheet opens instead) */
+  signInWithGoogle: (next?: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 };
@@ -87,12 +90,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback(
     async (next?: string) => {
+      // Instagram, Facebook, WhatsApp… browsers: Google answers "Error 403:
+      // disallowed_useragent", so ask them to open Chrome / Safari instead.
+      if (inAppBrowser()) {
+        openInBrowserSheet(next);
+        return false;
+      }
       const redirectTo = new URL("/auth/callback", window.location.origin);
       if (next) redirectTo.searchParams.set("next", next);
       await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: redirectTo.toString() },
       });
+      return true;
     },
     [supabase]
   );

@@ -149,7 +149,7 @@ function StartButton({ testId, size = "lg" }: { testId: string; size?: "lg" | "s
         if (busy) return;
         setBusy(true);
         try {
-          await signInWithGoogle("/home");
+          if (!(await signInWithGoogle("/home"))) return setBusy(false);
         } finally {
           setTimeout(() => setBusy(false), 4000);
         }

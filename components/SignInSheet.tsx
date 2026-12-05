@@ -32,7 +32,12 @@ export default function SignInSheet({
         onClick={async () => {
           setBusy(true);
           try {
-            await signInWithGoogle(next);
+            // in an app's browser the "Open in Chrome" sheet takes over
+            if (!(await signInWithGoogle(next))) {
+              setBusy(false);
+              onClose();
+              return;
+            }
           } finally {
             // the page navigates away to Google; if it didn't, let them retry
             setTimeout(() => setBusy(false), 4000);

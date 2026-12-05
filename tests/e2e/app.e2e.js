@@ -41,11 +41,26 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
     await ctx.close();
   }
 
-  // 2. onboarding redirect + finish
+  // 2. onboarding at a machine: straight back to logging (no tour, no name step)
   {
     const { ctx, page, st, errors } = await open(browser, "/machine/lat-pulldown-01?tap=LP4K9X", (s) => ((s.profile.onboarded_at = null), s));
+    // the gate sends them to /welcome?next=…, which saves "onboarded" and comes straight back
+    for (let i = 0; i < 60 && !rpcCalls(st, "update_my_profile").length; i++) await sleep(100);
+    check("new member goes through /welcome (onboarded saved)", rpcCalls(st, "update_my_profile").length === 1);
+    await page.waitForURL(/\/machine\/lat-pulldown-01\?tap=LP4K9X/, { timeout: 15000 });
+    await sleep(300);
+    const call = rpcCalls(st, "update_my_profile")[0] || "";
+    check("at a machine: onboarded with the Google name, no name step", call.includes('"p_onboarded":true') && !call.includes('"p_display_name":"'), call);
+    check("returned to the tapped machine", page.url().endsWith("/machine/lat-pulldown-01?tap=LP4K9X"));
+    check("toast: log your first set", (await page.locator(".toast", { hasText: "Log your first set" }).count()) === 1, (await page.locator(".toast").allTextContents()).join(" | "));
+    check("no page errors (machine onboarding)", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+  // 2a. onboarding anywhere else: the tour, then the name step
+  {
+    const { ctx, page, st, errors } = await open(browser, "/leaderboard", (s) => ((s.profile.onboarded_at = null), s));
     await page.waitForURL(/\/welcome\?next=/, { timeout: 15000 });
-    check("new member is sent to /welcome with next", decodeURIComponent(page.url()).includes("next=/machine/lat-pulldown-01?tap=LP4K9X"));
+    check("new member is sent to /welcome with next", decodeURIComponent(page.url()).includes("next=/leaderboard"));
     check("nav hidden during welcome", (await page.locator(".bottom-nav").count()) === 0);
     // the tour (components/tour), then the name step
     for (let i = 0; i < 8 && !(await page.locator('[data-testid="welcome-name"]').count()); i++) {
@@ -58,10 +73,9 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
     check("nothing saved yet", rpcCalls(st, "update_my_profile").length === 0);
     await page.locator('[data-testid="welcome-name"]').fill("  Omi   P ");
     await page.locator('[data-testid="welcome-finish"]').click();
-    await page.waitForURL(/\/machine\/lat-pulldown-01\?tap=LP4K9X/, { timeout: 15000 });
+    await page.waitForURL(/\/leaderboard$/, { timeout: 15000 });
     const call = rpcCalls(st, "update_my_profile")[0] || "";
     check("finish saves name + onboarded", call.includes('"p_display_name":"Omi P"') && call.includes('"p_onboarded":true'), call);
-    check("returned to the tapped machine", page.url().endsWith("/machine/lat-pulldown-01?tap=LP4K9X"));
     check("no page errors (onboarding)", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
@@ -119,7 +133,7 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
     const t2 = await page.locator(".rest-ring").textContent();
     check("rest timer counts down", /^1:2\d|^1:30/.test(t1) && t1 !== t2, `${t1} -> ${t2}`);
     check("session list shows the set", (await page.locator('[data-testid="session-sets"] li').count()) === 1);
-    check("CTA now says Log another", (await page.locator('[data-testid="log-submit"]').textContent()).includes("Log another"));
+    check("CTA now says Log set 2", (await page.locator('[data-testid="log-submit"]').textContent()).includes("Log set 2"));
     await page.getByRole("button", { name: "Skip" }).click();
     check("rest can be skipped", (await page.locator('[data-testid="rest-timer"]').count()) === 0);
     // PB

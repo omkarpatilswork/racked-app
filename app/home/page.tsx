@@ -29,6 +29,7 @@ import { calculateMachineLevel } from "@/lib/gamification";
 import { computeStreaks, dateStr, type AttendanceMap } from "@/lib/streaks";
 import { getActiveMachineId } from "@/lib/machineLock";
 import { MACHINE_MAP, MACHINES } from "@/lib/machines";
+import { markTourSeen, tourSeen } from "@/lib/tour";
 
 export default function HomePage() {
   const { session, profile, loading } = useAuth();
@@ -74,6 +75,14 @@ function SignedInHome() {
   const body = useMyBody();
   const [askBody, setAskBody] = useState(false);
   useEffect(() => setAskBody(shouldAskBody()), [body]);
+  // "New here?": members in their first week who haven't seen the tour on
+  // this phone (those who joined at a machine skipped it there)
+  const [newHere, setNewHere] = useState(false);
+  useEffect(() => {
+    const since = profile?.onboarded_at || profile?.created_at;
+    const fresh = !!since && Date.now() - new Date(since).getTime() < 7 * 86400000;
+    setNewHere(fresh && !tourSeen());
+  }, [profile?.onboarded_at, profile?.created_at]);
 
   useEffect(() => {
     setActiveId(getActiveMachineId());
@@ -175,6 +184,33 @@ function SignedInHome() {
             <Icon name="chev" />
           </span>
         </button>
+      )}
+
+      {newHere && (
+        <div className="hx-bodycta hx-tourcta" data-testid="home-tour">
+          <span className="hx-bodycta-ic" aria-hidden="true">
+            <Icon name="play" />
+          </span>
+          <span className="hx-bodycta-copy">
+            <b>New here? 30-second tour</b>
+            <span>How to log, win prizes and keep Racked on your phone.</span>
+          </span>
+          <Link href="/tour?from=home" className="btn btn-primary btn-sm" data-testid="home-tour-open">
+            Watch
+          </Link>
+          <button
+            type="button"
+            className="hx-tourcta-x"
+            aria-label="Hide the tour card"
+            data-testid="home-tour-hide"
+            onClick={() => {
+              markTourSeen();
+              setNewHere(false);
+            }}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
       )}
 
       {showBodyCard && body && body !== "off" && body.body_kg == null && askBody && (

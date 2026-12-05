@@ -27,7 +27,7 @@ function Replay() {
 
   const back = () => {
     const from = params.get("from");
-    router.replace(from === "settings" ? "/settings" : session ? "/home" : "/");
+    router.replace(from === "settings" ? "/settings" : session ? "/home" : "/"); // from=home lands on Home too
   };
 
   if (!ready) return null;

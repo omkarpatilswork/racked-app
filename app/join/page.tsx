@@ -53,7 +53,7 @@ function Join() {
     if (busy) return;
     setBusy(true);
     try {
-      await signInWithGoogle("/home");
+      if (!(await signInWithGoogle("/home"))) return setBusy(false);
     } finally {
       // the page normally navigates away to Google; if it didn't, allow a retry
       setTimeout(() => setBusy(false), 4000);

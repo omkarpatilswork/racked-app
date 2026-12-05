@@ -12,6 +12,7 @@ import ToastHost from "@/components/ToastHost";
 import NetworkStatus from "@/components/NetworkStatus";
 import OnboardingGate from "@/components/OnboardingGate";
 import BodySheetHost from "@/components/BodySheet";
+import OpenInBrowserHost from "@/components/OpenInBrowser";
 import AppEffects from "@/components/AppEffects";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { INSTALL_BOOT_SCRIPT } from "@/lib/installBoot";
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <OnboardingGate />
           <BodySheetHost />
+          <OpenInBrowserHost />
           <div id="app">
             <main id="main">{children}</main>
             <BottomNav />

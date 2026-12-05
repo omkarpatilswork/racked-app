@@ -13791,8 +13791,8 @@ body.kb-open .bottom-nav {
 .tr-art {
   position: relative;
   flex: none;
-  height: clamp(200px, calc(100vh - 440px), 380px);
-  height: clamp(200px, calc(100dvh - 440px), 380px);
+  height: clamp(176px, calc(100vh - 440px), 380px);
+  height: clamp(176px, calc(100dvh - 440px), 380px);
   border-radius: 28px;
   overflow: hidden;
   background: var(--surface) radial-gradient(rgba(255, 255, 255, 0.05) 1.2px, transparent 1.3px) 0 0 / 18px 18px;
@@ -14656,4 +14656,155 @@ body.kb-open .bottom-nav {
 /* the name step (/welcome, last) */
 .tr-name .card {
   margin: 0;
+}
+
+/* ==== log screen, compact (Dec 2026): weight, reps and the buttons fit on
+   375 × 667 and 360 × 740 phones after the first set ==================== */
+.rest-timer {
+  gap: 10px;
+  padding: 10px 12px;
+}
+.rest-timer .rest-ring {
+  width: 50px;
+  height: 50px;
+  font-size: 14.5px;
+}
+.rest-label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 14.5px;
+  line-height: 1.2;
+}
+.rest-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.rest-actions .qchip {
+  padding: 7px 11px;
+}
+@media (max-width: 379px) {
+  .rest-label.run {
+    display: none;
+  }
+  .rest-timer .rest-actions {
+    margin-left: auto;
+  }
+}
+.sticky-cta.cta-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+.sticky-cta.cta-row .btn {
+  white-space: nowrap;
+}
+.sticky-cta.cta-row .btn-ghost {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.sticky-cta.cta-row .btn-yellow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 359px) {
+  .sticky-cta.cta-row .btn {
+    font-size: 14px;
+  }
+  .sticky-cta.cta-row .btn-ghost {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+@media (max-height: 800px) {
+  .log-page.stack-lg > * + * {
+    margin-top: 12px;
+  }
+  .log-page h1 {
+    font-size: 22px !important;
+    margin: 4px 0 8px !important;
+  }
+  .log-page > .card[data-testid="weight"],
+  .log-page > .card[data-testid="reps"] {
+    padding: 10px 14px 12px;
+  }
+  .log-page > .card[data-testid="weight"] .eyebrow,
+  .log-page > .card[data-testid="reps"] .eyebrow {
+    margin-bottom: 4px !important;
+  }
+  .log-page .stepper button {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    font-size: 24px;
+  }
+  .log-page .stepper input {
+    font-size: 38px;
+  }
+  .log-page .card .chip-row {
+    margin-top: 8px !important;
+    gap: 6px;
+  }
+  .log-page .card .chip-row .qchip {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .log-page [data-testid="limit-hint"] {
+    margin-top: -6px !important;
+  }
+}
+
+/* Home "New here?" card (machine joiners skip the tour) */
+.hx-tourcta {
+  position: relative;
+  padding-right: 6px;
+}
+.hx-tourcta-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0 -6px -6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.hx-tourcta-x .icon {
+  width: 18px;
+  height: 18px;
+}
+/* "Open in Chrome / Safari" sheet (components/OpenInBrowser.tsx) */
+.oib-url {
+  margin: 0 0 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  font: 700 13px/1.2 var(--font-mono);
+  color: var(--ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 620px) {
+  /* very short phones (320 × 568): keep both steppers and the buttons on screen */
+  .log-page > .card[data-testid="weight"] .chip-row,
+  .log-page > .card[data-testid="reps"] .chip-row,
+  .log-page [data-testid="limit-hint"],
+  .log-page [data-testid="last-pill"] {
+    display: none !important;
+  }
+  .log-page .stepper input {
+    font-size: 34px;
+  }
+  .log-page .stepper button {
+    width: 44px;
+    height: 44px;
+  }
+  .log-page.stack-lg > * + * {
+    margin-top: 10px;
+  }
 }

@@ -120,13 +120,13 @@ export default function RestTimer({ startSignal }: { startSignal: number }) {
   const pct = endAt ? Math.min(100, Math.max(0, 100 - (remaining / total) * 100)) : 100;
 
   return (
+    // one slim row, so weight, reps and the buttons still fit on small phones
     <section className={`card rest-timer${done ? " done" : ""}`} aria-live="polite" data-testid="rest-timer">
       <div className="rest-ring" style={{ ["--p" as string]: pct }}>
         {done ? <Icon name="check" /> : fmt(remaining)}
       </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 800 }}>{done ? "Rest over — next set!" : "Resting"}</div>
-        <div className="chip-row" style={{ marginTop: 8 }}>
+      <div className={`rest-label${done ? "" : " run"}`}>{done ? "Rest over — next set!" : "Resting"}</div>
+      <div className="rest-actions">
           {done ? (
             <button type="button" className="qchip" onClick={() => setDone(false)}>
               Dismiss
@@ -149,7 +149,6 @@ export default function RestTimer({ startSignal }: { startSignal: number }) {
               </button>
             </>
           )}
-        </div>
       </div>
       <label className="sr-only" htmlFor="rest-len">
         Rest length

@@ -5,6 +5,7 @@
 // these, and is left out when Racked is already opened from its icon.
 
 import { canPromptInstall, isStandalone } from "@/lib/install";
+import { inAppBrowser } from "@/lib/inApp";
 
 export type InstallKind =
   | "installed" // opened from the home-screen icon: screen 5 is left out
@@ -18,17 +19,6 @@ export type InstallKind =
 
 export type InstallInfo = { kind: InstallKind; app: string | null; dotsFirst: boolean };
 
-// In-app browsers that can't add a home-screen icon, and the name we show.
-const IN_APP: [RegExp, string][] = [
-  [/Instagram/i, "Instagram"],
-  [/FBAN|FBAV|FB_IAB|FBIOS/i, "Facebook"],
-  [/WhatsApp/i, "WhatsApp"],
-  [/Snapchat/i, "Snapchat"],
-  [/LinkedInApp/i, "LinkedIn"],
-  [/\bLine\//i, "LINE"],
-  [/Twitter|XApp/i, "X"],
-];
-
 export function installInfo(ua = typeof navigator === "undefined" ? "" : navigator.userAgent, opts?: { standalone?: boolean; canPrompt?: boolean; coarse?: boolean }): InstallInfo {
   const standalone = opts?.standalone ?? isStandalone();
   const canPrompt = opts?.canPrompt ?? canPromptInstall();
@@ -39,8 +29,8 @@ export function installInfo(ua = typeof navigator === "undefined" ? "" : navigat
   const none = { app: null, dotsFirst: false };
 
   if (standalone) return { kind: "installed", ...none };
-  for (const [re, name] of IN_APP) if (re.test(ua)) return { kind: "inapp", app: name, dotsFirst: false };
-  if (android && /; wv\)/.test(ua)) return { kind: "inapp", app: null, dotsFirst: false }; // some other app's WebView
+  const inApp = inAppBrowser(ua);
+  if (inApp) return { kind: "inapp", app: inApp.app, dotsFirst: false };
   if (ios) {
     if (/CriOS/i.test(ua)) return { kind: "ios-chrome", ...none };
     if (/FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\//i.test(ua)) return { kind: "ios-other", ...none };
@@ -51,4 +41,23 @@ export function installInfo(ua = typeof navigator === "undefined" ? "" : navigat
   if (canPrompt && (android || coarse)) return { kind: "prompt", ...none };
   if (android || /Mobile/i.test(ua) || coarse) return { kind: "android", ...none };
   return { kind: "desktop", ...none };
+}
+
+// Has this phone seen the tour? Set the moment the tour opens (in /welcome
+// or /tour). Members who joined at a machine skip the tour there, so Home
+// shows them a "New here?" card until they watch it or close the card.
+export const TOUR_SEEN_KEY = "racked:tour-seen";
+export function tourSeen() {
+  try {
+    return !!window.localStorage.getItem(TOUR_SEEN_KEY);
+  } catch {
+    return true; // no storage: never nag
+  }
+}
+export function markTourSeen() {
+  try {
+    window.localStorage.setItem(TOUR_SEEN_KEY, String(Date.now()));
+  } catch {
+    /* ignore */
+  }
 }

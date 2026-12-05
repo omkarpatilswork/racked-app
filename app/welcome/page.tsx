@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
@@ -45,6 +45,10 @@ function Welcome() {
   // first (0019), then the 30-second tour (components/tour), then the name
   // step. The same tour is in Settings › How to use Racked (/tour).
   const onlyTerms = params.get("terms") === "1";
+  // Joined by scanning a machine card: after the agreement, straight to
+  // logging there (name from Google). The tour waits on Home ("New here?").
+  const atMachine = next.startsWith("/machine/");
+  const quick = useRef(false);
   const [withTerms, setWithTerms] = useState<boolean | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [under18, setUnder18] = useState(false);
@@ -72,6 +76,28 @@ function Welcome() {
     setWithTerms(must);
     if (onlyTerms && !must) router.replace(next); // already agreed
   }, [profile, withTerms, onlyTerms, next, router]);
+
+  // at a machine: no tour, no name step, back to the machine to log
+  useEffect(() => {
+    if (!atMachine || onlyTerms || withTerms === null || (withTerms && !agreed) || quick.current) return;
+    quick.current = true;
+    (async () => {
+      setBusy(true);
+      try {
+        await markDone();
+      } catch {
+        try {
+          window.sessionStorage.setItem(SKIP_KEY, "1");
+        } catch {
+          /* ignore */
+        }
+      }
+      haptic("success");
+      toast("You\u2019re in. Log your first set.");
+      router.replace(next);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [atMachine, onlyTerms, withTerms, agreed]);
 
   async function agree() {
     if (busy) return;
@@ -168,6 +194,7 @@ function Welcome() {
   const showTerms = withTerms && !agreed;
   if (onlyTerms && !showTerms) return null;
   const firstName = profile?.display_name ? profile.display_name.trim().split(/\s+/)[0] : null;
+  if (atMachine && !showTerms) return null; // on the way back to the machine
 
   // the tour, then the name step, both full screen (no bottom nav here)
   if (!showTerms && phase === "tour") {

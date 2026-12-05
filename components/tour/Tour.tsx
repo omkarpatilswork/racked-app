@@ -12,7 +12,7 @@ import { ArtClimb, ArtInstall, ArtLog, ArtShare, ArtWhat, type TourPrize } from 
 import { createClient } from "@/lib/supabase/client";
 import { fetchRewardsOverview, isStrength, prizeForRank, timeLeft } from "@/lib/rewards";
 import { onInstallChange, promptInstall } from "@/lib/install";
-import { installInfo, type InstallInfo } from "@/lib/tour";
+import { installInfo, markTourSeen, type InstallInfo } from "@/lib/tour";
 import { LEGAL } from "@/lib/legal";
 import { SITE_URL } from "@/lib/site";
 import { haptic } from "@/lib/haptics";
@@ -79,6 +79,9 @@ export default function Tour({
   const moved = useRef(false);
   const headRef = useRef<HTMLHeadingElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
+
+  // seen once it opens, so Home's "New here?" card stops showing
+  useEffect(() => markTourSeen(), []);
 
   // the phone/browser decides screen 5 (and whether it shows at all)
   useEffect(() => {
@@ -221,6 +224,8 @@ export default function Tour({
     eyebrow = "Step 4 · Quick in";
     head = desk ? "Racked lives on your phone." : "Put Racked on your home screen.";
     const dots = k === "ios-safari" && info.dotsFirst;
+    // iPhone home-screen apps don't share Safari's sign-in (Apple's design),
+    // so iPhone steps say to sign in once more from the icon.
     body =
       k === "ios-safari" ? (
         <>
@@ -229,15 +234,15 @@ export default function Tour({
               <b>⋯</b>, then{" "}
             </>
           )}
-          <b>Share</b>, then <b>Add to Home Screen</b>. One tap next time.
+          <b>Share</b>, then <b>Add to Home Screen</b>. Open it from the icon and sign in once more.
         </>
       ) : k === "ios-chrome" ? (
         <>
-          In Chrome: tap <b>Share</b> at the top, then <b>Add to Home Screen</b>. One tap next time.
+          In Chrome: tap <b>Share</b> at the top, then <b>Add to Home Screen</b>. Open it from the icon and sign in once more.
         </>
       ) : k === "ios-other" ? (
         <>
-          Tap <b>Share</b>, then <b>Add to Home Screen</b>. One tap next time.
+          Tap <b>Share</b>, then <b>Add to Home Screen</b>. Open it from the icon and sign in once more.
         </>
       ) : k === "android" ? (
         <>
