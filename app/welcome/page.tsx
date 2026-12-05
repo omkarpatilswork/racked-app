@@ -16,6 +16,9 @@ import { cleanDisplayName } from "@/lib/profileRules";
 import { haptic } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { safeNext as safePath } from "@/lib/safeNext";
+import Tour, { TourDots, TourTop } from "@/components/tour/Tour";
+import { useGym } from "@/lib/gym";
+import { installInfo } from "@/lib/tour";
 
 const SKIP_KEY = "racked:welcome-skipped";
 function safeNext(raw: string | null) {
@@ -39,12 +42,15 @@ function Welcome() {
   const next = safeNext(params.get("next"));
   // ?terms=1: a member who joined before go-live (or before the terms
   // changed) only agrees, then carries on. Otherwise: a new member agrees
-  // first (0019), then the 20-second tour.
+  // first (0019), then the 30-second tour (components/tour), then the name
+  // step. The same tour is in Settings › How to use Racked (/tour).
   const onlyTerms = params.get("terms") === "1";
   const [withTerms, setWithTerms] = useState<boolean | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [under18, setUnder18] = useState(false);
-  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState<"tour" | "name">("tour");
+  const [tourStart, setTourStart] = useState<0 | -1>(0);
+  const gym = useGym();
   const [name, setName] = useState("");
   const [ig, setIg] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -161,174 +167,41 @@ function Welcome() {
 
   const showTerms = withTerms && !agreed;
   if (onlyTerms && !showTerms) return null;
-  const steps = 3 + (withTerms ? 1 : 0);
-  const dot = (withTerms ? 1 : 0) + (showTerms ? -1 : step);
-  return (
-    <div className="page stack-lg welcome" data-testid="welcome" style={{ paddingTop: "calc(16px + env(safe-area-inset-top, 0px))" }}>
-      <div className="row">
-        <div className="brand">
-          <BoltMark className="brand-bolt" />
-          <span className="brand-word">RACKED</span>
-          <span className="brand-sub">× BIJLEE</span>
-        </div>
-        {!showTerms && (
-          <button type="button" className="text-btn" onClick={skip} disabled={busy} data-testid="welcome-skip">
-            Skip
-          </button>
-        )}
+  const firstName = profile?.display_name ? profile.display_name.trim().split(/\s+/)[0] : null;
+
+  // the tour, then the name step, both full screen (no bottom nav here)
+  if (!showTerms && phase === "tour") {
+    return (
+      <div data-testid="welcome">
+        <Tour
+          mode="welcome"
+          firstName={firstName}
+          gymName={gym.name}
+          start={tourStart}
+          extraDots={1}
+          busy={busy}
+          onSkip={skip}
+          onFinish={() => setPhase("name")}
+        />
       </div>
-
-      {showTerms && (
-        <section className="stack-lg" aria-labelledby="wa" data-testid="welcome-terms">
-          <div>
-            <h1 id="wa" style={{ fontSize: 28, margin: "0 0 8px" }}>
-              {onlyTerms ? "We\u2019ve updated our terms" : "One quick thing"}
-            </h1>
-            <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-              {onlyTerms ? "Racked is going live. Here\u2019s what\u2019s new." : "Before your first set."}
-            </p>
-          </div>
-          {onlyTerms && (
-            <ul className="card wn-list" data-testid="welcome-whats-new">
-              <li>Terms of use and a full Privacy policy</li>
-              <li>Prize rules: who can win and how prizes are handed out</li>
-              <li>Logging stays open for {LEGAL.windowMinutes} minutes after you scan or tap a machine</li>
-              <li>A switch in Settings to hide your name on the gym TV</li>
-            </ul>
-          )}
-          <div className="stack">
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="user" />
-              </div>
-              <div>
-                <b>For members {LEGAL.minAge}+</b>
-                <span>You need to be {LEGAL.minAge} or older to use Racked.</span>
-              </div>
-            </div>
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="tv" />
-              </div>
-              <div>
-                <b>Your name on the TV</b>
-                <span>First name and scores show on the gym TV and boards. Turn it off in Settings.</span>
-              </div>
-            </div>
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="shield" />
-              </div>
-              <div>
-                <b>Train at your own risk</b>
-                <span>Racked isn&rsquo;t medical advice. Lift within your limits.</span>
-              </div>
-            </div>
-          </div>
-          <p className="faint wn-agree">
-            By tapping below you agree to the <Link href="/terms">Terms of use</Link>, <Link href="/privacy">Privacy policy</Link> and{" "}
-            <Link href="/prize-rules">Prize rules</Link>.
-          </p>
-        </section>
-      )}
-
-      {!showTerms && step === 0 && (
-        <section className="stack-lg" aria-labelledby="w0">
-          <div className="ob-art" aria-hidden="true">
-            <div className="ob-glyph">
-              <Icon name="flame" />
-            </div>
-          </div>
-          <div>
-            <h1 id="w0" style={{ fontSize: 28, margin: "0 0 8px" }}>
-              Welcome{profile?.display_name ? `, ${profile.display_name.split(" ")[0]}` : ""}.
-            </h1>
-            <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-              Racked turns this gym&rsquo;s machines into a live training log. Here&rsquo;s the 20-second version.
-            </p>
-          </div>
-          <div className="stack">
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="bolt" />
-              </div>
-              <div>
-                <b>Log in two taps</b>
-                <span>Weight, reps, done. We remember your last set.</span>
-              </div>
-            </div>
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="trophy" />
-              </div>
-              <div>
-                <b>Beat your best</b>
-                <span>Personal bests and a streak that keep you coming back.</span>
-              </div>
-            </div>
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="flame" />
-              </div>
-              <div>
-                <b>Train together</b>
-                <span>See what the gym is lifting and give kudos.</span>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {!showTerms && step === 1 && (
-        <section className="stack-lg" aria-labelledby="w1">
-          <div className="ob-art" aria-hidden="true">
-            <div className="ob-phone">
-              <Icon name="phone" />
-              <span className="ob-waves">
-                <Icon name="nfc" />
-              </span>
-            </div>
-          </div>
-          <div>
-            <h1 id="w1" style={{ fontSize: 28, margin: "0 0 8px" }}>
-              Tap or scan at any machine
-            </h1>
-            <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-              Every machine has a Racked sticker. Sets can only be logged at the machine — that keeps the leaderboard honest.
-            </p>
-          </div>
-          <div className="stack">
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="nfc" />
-              </div>
-              <div>
-                <b>Hold your phone to the sticker</b>
-                <span>The top of the phone, unlocked. Most phones open Racked instantly.</span>
-              </div>
-            </div>
-            <div className="ob-step">
-              <div className="n">
-                <Icon name="qr" />
-              </div>
-              <div>
-                <b>No NFC? Scan the QR code</b>
-                <span>Point your camera at the code beside the sticker.</span>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {!showTerms && step === 2 && (
-        <form className="stack-lg" onSubmit={finish} aria-labelledby="w2" noValidate>
-          <div>
-            <h1 id="w2" style={{ fontSize: 28, margin: "0 0 8px" }}>
+    );
+  }
+  if (!showTerms) {
+    const total = (installInfo().kind === "installed" ? 4 : 5) + 1;
+    return (
+      <div data-testid="welcome">
+        <form className="tr tr-name" onSubmit={finish} aria-labelledby="w2" noValidate>
+          <TourTop>
+            <button type="button" className="tr-skip" onClick={skip} disabled={busy} data-testid="tour-skip">
+              Skip
+            </button>
+          </TourTop>
+          <div className="tr-copy">
+            <p className="tr-eyebrow">Last thing</p>
+            <h1 className="tr-h" id="w2">
               How should the gym see you?
             </h1>
-            <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-              Your name shows on the feed and leaderboards. You can change it any time in Settings.
-            </p>
+            <p className="tr-p">Your name shows on the boards and the feed. Change it any time in Settings.</p>
           </div>
           <div className="card stack">
             <div>
@@ -373,40 +246,101 @@ function Welcome() {
               Privacy
             </Link>
           </p>
+          <div className="tr-foot">
+            <TourDots total={total} on={total - 1} />
+            <div className="tr-btns">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setTourStart(-1);
+                  setPhase("tour");
+                }}
+                disabled={busy}
+                data-testid="welcome-back"
+              >
+                Back
+              </button>
+              <button type="submit" className="btn btn-yellow" disabled={busy} data-testid="welcome-finish">
+                {busy ? "Saving…" : "Let’s go"} {!busy && <Icon name="flame" />}
+              </button>
+            </div>
+          </div>
         </form>
-      )}
+      </div>
+    );
+  }
+
+  // the agreement (no Skip: it's the legal step)
+  return (
+    <div className="page stack-lg welcome" data-testid="welcome" style={{ paddingTop: "calc(16px + env(safe-area-inset-top, 0px))" }}>
+      <div className="row">
+        <div className="brand">
+          <BoltMark className="brand-bolt" />
+          <span className="brand-word">RACKED</span>
+          <span className="brand-sub">× BIJLEE</span>
+        </div>
+      </div>
+
+      <section className="stack-lg" aria-labelledby="wa" data-testid="welcome-terms">
+        <div>
+          <h1 id="wa" style={{ fontSize: 28, margin: "0 0 8px" }}>
+            {onlyTerms ? "We\u2019ve updated our terms" : "One quick thing"}
+          </h1>
+          <p className="muted" style={{ margin: 0, fontSize: 15 }}>
+            {onlyTerms ? "Racked is going live. Here\u2019s what\u2019s new." : "Before your first set."}
+          </p>
+        </div>
+        {onlyTerms && (
+          <ul className="card wn-list" data-testid="welcome-whats-new">
+            <li>Terms of use and a full Privacy policy</li>
+            <li>Prize rules: who can win and how prizes are handed out</li>
+            <li>Logging stays open for {LEGAL.windowMinutes} minutes after you scan or tap a machine</li>
+            <li>A switch in Settings to hide your name on the gym TV</li>
+          </ul>
+        )}
+        <div className="stack">
+          <div className="ob-step">
+            <div className="n">
+              <Icon name="user" />
+            </div>
+            <div>
+              <b>For members {LEGAL.minAge}+</b>
+              <span>You need to be {LEGAL.minAge} or older to use Racked.</span>
+            </div>
+          </div>
+          <div className="ob-step">
+            <div className="n">
+              <Icon name="tv" />
+            </div>
+            <div>
+              <b>Your name on the TV</b>
+              <span>First name and scores show on the gym TV and boards. Turn it off in Settings.</span>
+            </div>
+          </div>
+          <div className="ob-step">
+            <div className="n">
+              <Icon name="shield" />
+            </div>
+            <div>
+              <b>Train at your own risk</b>
+              <span>Racked isn&rsquo;t medical advice. Lift within your limits.</span>
+            </div>
+          </div>
+        </div>
+        <p className="faint wn-agree">
+          By tapping below you agree to the <Link href="/terms">Terms of use</Link>, <Link href="/privacy">Privacy policy</Link> and{" "}
+          <Link href="/prize-rules">Prize rules</Link>.
+        </p>
+      </section>
 
       <div className="sticky-cta">
-        {!onlyTerms && (
-          <div className="ob-dots" aria-label={`Step ${dot + 1} of ${steps}`} style={{ marginBottom: 14 }}>
-            {Array.from({ length: steps }, (_, i) => (
-              <i key={i} className={i === dot ? "on" : ""} />
-            ))}
-          </div>
-        )}
-        {showTerms ? (
-          <>
-            <button type="button" className="btn btn-yellow btn-lg" onClick={agree} disabled={busy} data-testid="welcome-agree">
-              {busy ? "Saving…" : `I\u2019m ${LEGAL.minAge}+ and I agree`} {!busy && <Icon name="chev" />}
-            </button>
-            <button type="button" className="text-btn wn-under" onClick={() => setUnder18(true)} disabled={busy} data-testid="welcome-under18">
-              I&rsquo;m under {LEGAL.minAge}
-            </button>
-          </>
-        ) : step < 2 ? (
-          <button type="button" className="btn btn-yellow btn-lg" onClick={() => setStep((s) => s + 1)} data-testid="welcome-next">
-            Next <Icon name="chev" />
-          </button>
-        ) : (
-          <button type="button" className="btn btn-yellow btn-lg" onClick={() => finish()} disabled={busy} data-testid="welcome-finish">
-            {busy ? "Saving…" : "Let's go"} {!busy && <Icon name="flame" />}
-          </button>
-        )}
-        {!showTerms && step > 0 && (
-          <button type="button" className="btn btn-ghost" style={{ marginTop: 10 }} onClick={() => setStep((s) => s - 1)} disabled={busy}>
-            Back
-          </button>
-        )}
+        <button type="button" className="btn btn-yellow btn-lg" onClick={agree} disabled={busy} data-testid="welcome-agree">
+          {busy ? "Saving…" : `I\u2019m ${LEGAL.minAge}+ and I agree`} {!busy && <Icon name="chev" />}
+        </button>
+        <button type="button" className="text-btn wn-under" onClick={() => setUnder18(true)} disabled={busy} data-testid="welcome-under18">
+          I&rsquo;m under {LEGAL.minAge}
+        </button>
       </div>
       <ConfirmSheet
         open={under18}

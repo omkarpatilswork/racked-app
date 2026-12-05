@@ -270,6 +270,16 @@ function AppSection() {
         ))}
       </div>
       <div className="list">
+        <Link href="/tour?from=settings" className="list-row" data-testid="settings-tour">
+          <span className="lr-icon">
+            <Icon name="play" />
+          </span>
+          <span className="lr-body">
+            How to use Racked
+            <div className="lr-sub">30-second tour</div>
+          </span>
+          <Icon name="chev" />
+        </Link>
         <label className="list-row" htmlFor="rest-default">
           <span className="lr-icon">
             <Icon name="timer" />

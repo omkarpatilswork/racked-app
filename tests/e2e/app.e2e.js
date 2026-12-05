@@ -47,8 +47,11 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
     await page.waitForURL(/\/welcome\?next=/, { timeout: 15000 });
     check("new member is sent to /welcome with next", decodeURIComponent(page.url()).includes("next=/machine/lat-pulldown-01?tap=LP4K9X"));
     check("nav hidden during welcome", (await page.locator(".bottom-nav").count()) === 0);
-    await page.locator('[data-testid="welcome-next"]').click();
-    await page.locator('[data-testid="welcome-next"]').click();
+    // the tour (components/tour), then the name step
+    for (let i = 0; i < 8 && !(await page.locator('[data-testid="welcome-name"]').count()); i++) {
+      await page.locator('[data-testid="tour-next"]').click();
+      await sleep(150);
+    }
     await page.locator('[data-testid="welcome-name"]').fill("a");
     await page.locator('[data-testid="welcome-finish"]').click();
     check("too-short name shows an error", (await page.locator(".field-error").textContent())?.includes("2 to 40"));
@@ -66,7 +69,7 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
   {
     const { ctx, page, st } = await open(browser, "/leaderboard", (s) => ((s.profile.onboarded_at = null), s));
     await page.waitForURL(/\/welcome/, { timeout: 15000 });
-    await page.locator('[data-testid="welcome-skip"]').click();
+    await page.locator('[data-testid="tour-skip"]').click();
     await page.waitForURL(/\/leaderboard$/, { timeout: 15000 });
     check("skip marks onboarded and continues", (rpcCalls(st, "update_my_profile")[0] || "").includes('"p_onboarded":true'));
     await ctx.close();
@@ -74,8 +77,8 @@ const rpcCalls = (st, name) => st.calls.filter((c) => c.startsWith("POST rpc/" +
   // 2b'. skip fails (offline/RPC error) -> not trapped; crafted next can't leave the site
   {
     const { ctx, page } = await open(browser, "/welcome?next=%2F%09%2Fevil.com", (s) => ((s.profile.onboarded_at = null), (s.failRpc.update_my_profile = true), s));
-    await page.waitForSelector('[data-testid="welcome-skip"]');
-    await page.locator('[data-testid="welcome-skip"]').click();
+    await page.waitForSelector('[data-testid="tour-skip"]');
+    await page.locator('[data-testid="tour-skip"]').click();
     await sleep(2500);
     const u = new URL(page.url());
     check("crafted next stays on this site", u.host === "localhost:3111", page.url());

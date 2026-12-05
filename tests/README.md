@@ -54,6 +54,7 @@ node tests/e2e/tv.e2e.js      # gym TV, /go and /join (takes ~5 min)
 node tests/e2e/tap.e2e.js     # machine cards: /t/<code>, pass after sign-in, RK006 (24 checks)
 node tests/e2e/golive.e2e.js  # go-live: agree on sign-up, legal pages, Settings, 30-min window (44 checks)
 node tests/e2e/gym.e2e.js     # gym page + coach profiles, COACH badge on every board, R&R Gym & page (92 checks)
+node tests/e2e/tour.e2e.js    # first-time tour, How to use Racked, screen 5 on every phone, bottom nav while typing (89 checks)
 node tests/e2e/rewards.e2e.js  # Rewards (Win · Partners; archived Shop/XP switched on), Ranks, Home feed reward cards, Profile, R&R Controls (incl. TV)
 node tests/e2e/share.e2e.js    # story images + share studio
 node tests/e2e/landing.e2e.js # landing page + / -> /home routing (takes ~4 min)

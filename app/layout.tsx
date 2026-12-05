@@ -14,6 +14,7 @@ import OnboardingGate from "@/components/OnboardingGate";
 import BodySheetHost from "@/components/BodySheet";
 import AppEffects from "@/components/AppEffects";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { INSTALL_BOOT_SCRIPT } from "@/lib/installBoot";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 // The whole app is behind client-side Google auth and reads live/realtime
@@ -81,6 +82,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Sets light/dark before first paint so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Keeps Chrome's one-time "install app" event for the tour and Settings. */}
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_BOOT_SCRIPT }} />
       </head>
       <body>
         <a href="#main" className="skip-link">

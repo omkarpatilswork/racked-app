@@ -11,6 +11,13 @@ const listeners = new Set<() => void>();
 
 export function captureInstallPrompt() {
   if (typeof window === "undefined") return () => {};
+  // caught before the app started (lib/installBoot.ts)
+  const w = window as Window & { __rackedInstall?: BIPEvent | null };
+  if (w.__rackedInstall && !deferred) {
+    deferred = w.__rackedInstall;
+    listeners.forEach((l) => l());
+  }
+  w.__rackedInstall = null;
   const onPrompt = (e: Event) => {
     e.preventDefault();
     deferred = e as BIPEvent;

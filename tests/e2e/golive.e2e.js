@@ -33,13 +33,13 @@ async function open(browser, url, mut = (s) => s, init) {
     check("new member: sent to the agreement first", page.url().includes("/welcome") && (await page.locator('[data-testid="welcome-terms"]').count()) === 1, page.url());
     const txt = await page.locator('[data-testid="welcome-terms"]').textContent();
     check("agreement: 18+, TV, own risk, links", /18\+/.test(txt) && txt.includes("gym TV") && txt.includes("own risk") && (await page.locator('[data-testid="welcome-terms"] a[href="/terms"]').count()) === 1 && (await page.locator('[data-testid="welcome-terms"] a[href="/privacy"]').count()) === 1 && (await page.locator('[data-testid="welcome-terms"] a[href="/prize-rules"]').count()) === 1, txt);
-    check("agreement: no Skip", (await page.locator('[data-testid="welcome-skip"]').count()) === 0);
-    check("agreement: 4 dots", (await page.locator(".ob-dots i").count()) === 4);
+    check("agreement: no Skip", (await page.locator('[data-testid="tour-skip"]').count()) === 0);
+    check("agreement: its own screen, before the tour", (await page.locator('[data-testid="tour"]').count()) === 0);
     await page.locator('[data-testid="welcome-agree"]').click();
-    await page.waitForSelector('[data-testid="welcome-next"]', { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector('[data-testid="tour-next"]', { timeout: 8000 }).catch(() => {});
     check("agree -> accept_terms('1.0') once", calls(st, "accept_terms").length === 1 && calls(st, "accept_terms")[0].includes('"p_version":"1.0"'), JSON.stringify(calls(st, "accept_terms")));
-    check("then the tour, Skip back", (await page.locator('[data-testid="welcome-next"]').count()) === 1 && (await page.locator('[data-testid="welcome-skip"]').count()) === 1);
-    await page.locator('[data-testid="welcome-skip"]').click();
+    check("then the tour, Skip back", (await page.locator('[data-testid="tour-next"]').count()) === 1 && (await page.locator('[data-testid="tour-skip"]').count()) === 1);
+    await page.locator('[data-testid="tour-skip"]').click();
     await page.waitForURL(/\/home/, { timeout: 8000 }).catch(() => {});
     check("skip after agreeing -> home", page.url().endsWith("/home"), page.url());
     check("no page errors", errors.length === 0, errors.join(" | "));

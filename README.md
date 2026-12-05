@@ -151,7 +151,8 @@ racked-app/
 │   ├── landing/             the landing page at a link members can open too (/brands, /gyms jump to sections)
 │   ├── profile/             You: your numbers, attendance calendar, progress photos, your bests
 │   ├── settings/            You · App · Account: name, Instagram, body weight, theme, rest timer, sign out, delete
-│   ├── welcome/             first-time onboarding
+│   ├── welcome/             first-time onboarding: agreement, the 30-second tour, your name
+│   ├── tour/                How to use Racked (the same tour, from Settings)
 │   ├── privacy/             plain-language data summary
 │   ├── tv/                  full-screen gym TV slideshow (join, how-to, boards, prize, ads)
 │   ├── go/[id]/             counts a partner-ad QR scan, then opens the brand's site

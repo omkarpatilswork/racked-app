@@ -14,7 +14,7 @@ import { LEGAL_PATHS } from "@/lib/legal";
 //    lib/legal.ts TERMS_VERSION) -> /welcome?terms=1, the agreement only.
 // Then back to wherever they were going (e.g. the machine they just tapped).
 // The legal pages stay open so they can read what they're agreeing to.
-const SKIP = ["/welcome", "/tv", "/auth", "/admin", "/offline", "/about", "/landing", "/t/", ...LEGAL_PATHS];
+const SKIP = ["/welcome", "/tour", "/tv", "/auth", "/admin", "/offline", "/about", "/landing", "/t/", ...LEGAL_PATHS];
 
 export default function OnboardingGate() {
   const { session, profile } = useAuth();
